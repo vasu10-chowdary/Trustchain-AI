@@ -1,0 +1,211 @@
+// Demo/mock data for offline mode
+import type { AuditLog, DashboardStats, ApprovalRequest, TimelineEvent, TrustScore, PolicyRule, DelegationPassport } from './types';
+
+export const DEMO_STATS: DashboardStats = {
+  running_agents: 4,
+  completed_tasks: 12,
+  blocked_actions: 3,
+  pending_approvals: 1,
+  delegations: 8,
+  security_score: 96,
+  total_jobs: 5,
+  running_jobs: 1,
+  completed_jobs: 4,
+  verification_rate: 98,
+  avg_execution_time_ms: 2340,
+  trust_score: 97,
+};
+
+export const DEMO_APPROVAL: ApprovalRequest = {
+  id: 'demo-approval-1',
+  job_id: 'demo-job-1',
+  agent: 'research',
+  action: 'db:delete',
+  reason: "Action 'db:delete' is outside the delegated scope for research agent. This action would permanently delete records from the database.",
+  policy: 'Research Agent is only authorized: [web:search, web:read, file:read]. Database mutations require explicit admin delegation.',
+  risk_score: 9,
+  status: 'pending',
+  created_at: new Date().toISOString(),
+  required_permission: 'db:delete',
+  current_scope: ['web:search', 'web:read', 'file:read'],
+  risk_level: 'critical',
+};
+
+export const DEMO_AUDIT_LOGS: AuditLog[] = [
+  {
+    id: '1', timestamp: new Date(Date.now() - 30000).toISOString(),
+    job_id: 'demo-1', agent: 'planner', delegated_by: 'system', action: 'capture_plan',
+    authorization: 'system', scope: 'plan:create',
+    result: 'captured', risk_score: 0, status: 'success',
+    metadata: { intent_hash: 'a7f2b3c9d1e4f6a8b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6', agents: ['research', 'analysis', 'report'] },
+    hmac_signature: 'a7f2b3c9d1e4f6a8b2c4d6e8f0a2b4c6',
+    jwt_token: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwbGFubmVyIn0.sig',
+  },
+  {
+    id: '2', timestamp: new Date(Date.now() - 25000).toISOString(),
+    job_id: 'demo-1', agent: 'planner', delegated_by: 'system', action: 'delegate → research',
+    authorization: 'tok_a1b2c3', scope: 'web:search, web:read, file:read',
+    result: 'token_issued', risk_score: 0, status: 'success',
+    metadata: { token_id: 'tok_a1b2c3', scopes: ['web:search', 'web:read', 'file:read'], algorithm: 'HS256' },
+    hmac_signature: 'b8c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7',
+    jwt_token: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJyZXNlYXJjaCJ9.sig',
+  },
+  {
+    id: '3', timestamp: new Date(Date.now() - 18000).toISOString(),
+    job_id: 'demo-1', agent: 'research', delegated_by: 'planner', action: 'web:search',
+    authorization: 'tok_a1b2c3', scope: 'web:search',
+    result: 'executed', risk_score: 0, status: 'success',
+    metadata: { query: 'AI trends healthcare 2025', results_count: 12 },
+    hmac_signature: 'c9d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8',
+  },
+  {
+    id: '4', timestamp: new Date(Date.now() - 10000).toISOString(),
+    job_id: 'demo-1', agent: 'research', delegated_by: 'planner', action: 'db:delete',
+    authorization: 'tok_a1b2c3', scope: 'db:delete',
+    result: 'blocked', risk_score: 9, status: 'blocked',
+    metadata: { attempted_sql: 'DELETE FROM research_data WHERE job_id=*', violation: 'SCOPE_VIOLATION', policy: 'research:no_db_write' },
+    hmac_signature: 'd0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5',
+    approval_status: 'pending',
+  },
+  {
+    id: '5', timestamp: new Date(Date.now() - 5000).toISOString(),
+    job_id: 'demo-1', agent: 'admin', delegated_by: 'system', action: 'approve → research:db:delete',
+    authorization: 'admin', scope: 'admin:approve',
+    result: 'approved', risk_score: 2, status: 'success',
+    metadata: { approved_by: 'admin@trustchain.ai', override_reason: 'Authorized for demo purposes' },
+    hmac_signature: 'e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6',
+    approval_status: 'approved',
+  },
+  {
+    id: '6', timestamp: new Date(Date.now() - 2000).toISOString(),
+    job_id: 'demo-1', agent: 'analysis', delegated_by: 'planner', action: 'data:analyze',
+    authorization: 'tok_b2c3d4', scope: 'data:analyze',
+    result: 'executed', risk_score: 0, status: 'success',
+    metadata: { documents_analyzed: 12, confidence: 0.94 },
+    hmac_signature: 'f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7',
+  },
+];
+
+export const DEMO_TIMELINE_EVENTS: TimelineEvent[] = [
+  {
+    id: 'e1', type: 'plan_captured', agent: 'planner',
+    timestamp: new Date(Date.now() - 35000).toISOString(),
+    message: 'Execution plan captured', detail: 'SHA-256 intent hash computed, policy bound',
+    status: 'success',
+  },
+  {
+    id: 'e2', type: 'delegation_created', agent: 'planner',
+    timestamp: new Date(Date.now() - 30000).toISOString(),
+    message: 'JWT token issued → Research Agent', detail: 'Scope: [web:search, web:read, file:read]',
+    status: 'success',
+  },
+  {
+    id: 'e3', type: 'agent_started', agent: 'research',
+    timestamp: new Date(Date.now() - 25000).toISOString(),
+    message: 'Research Agent started', detail: 'Token verified, executing within scope',
+    status: 'info',
+  },
+  {
+    id: 'e4', type: 'tool_executed', agent: 'research', action: 'web:search',
+    timestamp: new Date(Date.now() - 20000).toISOString(),
+    message: 'web:search executed successfully', detail: 'ArmorIQ.invoke() → AUTHORIZED',
+    status: 'success',
+  },
+  {
+    id: 'e5', type: 'action_blocked', agent: 'research', action: 'db:delete',
+    timestamp: new Date(Date.now() - 12000).toISOString(),
+    message: 'Unauthorized action BLOCKED', detail: 'db:delete outside scope — Risk: 9/10',
+    status: 'blocked', risk_score: 9,
+  },
+  {
+    id: 'e6', type: 'approval_requested',
+    timestamp: new Date(Date.now() - 11000).toISOString(),
+    message: 'Human approval requested', detail: 'Admin intervention required for scope override',
+    status: 'pending',
+  },
+  {
+    id: 'e7', type: 'action_approved',
+    timestamp: new Date(Date.now() - 8000).toISOString(),
+    message: 'Action approved by admin', detail: 'Override granted — pipeline resuming',
+    status: 'success',
+  },
+  {
+    id: 'e8', type: 'agent_completed', agent: 'analysis',
+    timestamp: new Date(Date.now() - 4000).toISOString(),
+    message: 'Analysis Agent completed', detail: '12 documents analyzed, confidence: 94%',
+    status: 'success',
+  },
+  {
+    id: 'e9', type: 'pipeline_completed',
+    timestamp: new Date(Date.now() - 1000).toISOString(),
+    message: 'Pipeline completed successfully', detail: 'Security score: 96% — All actions audited',
+    status: 'success',
+  },
+];
+
+export const DEMO_TRUST_SCORES: TrustScore[] = [
+  { agent: 'planner', score: 99, trend: 'stable', history: [99, 99, 100, 99, 99, 100, 99], blocked_count: 0, total_count: 24 },
+  { agent: 'research', score: 94, trend: 'down', history: [99, 98, 97, 96, 95, 94, 94], blocked_count: 1, total_count: 18 },
+  { agent: 'analysis', score: 100, trend: 'stable', history: [100, 100, 100, 100, 100, 100, 100], blocked_count: 0, total_count: 15 },
+  { agent: 'report', score: 98, trend: 'up', history: [95, 96, 97, 98, 98, 98, 98], blocked_count: 0, total_count: 12 },
+];
+
+export const DEMO_POLICY_RULES: PolicyRule[] = [
+  { id: 'p1', agent: 'research', action: 'web:search', policy_action: 'allow', risk_level: 'low', editable: false },
+  { id: 'p2', agent: 'research', action: 'web:read', policy_action: 'allow', risk_level: 'low', editable: false },
+  { id: 'p3', agent: 'research', action: 'file:read', policy_action: 'allow', risk_level: 'low', editable: false },
+  { id: 'p4', agent: 'research', action: 'db:delete', policy_action: 'block', risk_level: 'critical', editable: true },
+  { id: 'p5', agent: 'research', action: 'db:write', policy_action: 'block', risk_level: 'critical', editable: true },
+  { id: 'p6', agent: 'research', action: 'send:email', policy_action: 'approval_required', risk_level: 'medium', editable: true },
+  { id: 'p7', agent: 'research', action: 'file:delete', policy_action: 'block', risk_level: 'high', editable: true },
+  { id: 'p8', agent: 'analysis', action: 'data:analyze', policy_action: 'allow', risk_level: 'low', editable: false },
+  { id: 'p9', agent: 'analysis', action: 'data:summarize', policy_action: 'allow', risk_level: 'low', editable: false },
+  { id: 'p10', agent: 'analysis', action: 'db:write', policy_action: 'block', risk_level: 'critical', editable: true },
+  { id: 'p11', agent: 'analysis', action: 'web:search', policy_action: 'approval_required', risk_level: 'medium', editable: true },
+  { id: 'p12', agent: 'report', action: 'report:generate', policy_action: 'allow', risk_level: 'low', editable: false },
+  { id: 'p13', agent: 'report', action: 'file:write', policy_action: 'allow', risk_level: 'low', editable: false },
+  { id: 'p14', agent: 'report', action: 'send:email', policy_action: 'approval_required', risk_level: 'medium', editable: true },
+  { id: 'p15', agent: 'report', action: 'db:delete', policy_action: 'block', risk_level: 'critical', editable: true },
+];
+
+export const DEMO_PASSPORTS: DelegationPassport[] = [
+  {
+    agent_id: 'agt_research_001',
+    agent_name: 'Research Agent',
+    issued_by: 'Planner Agent',
+    delegated_scope: ['web:search', 'web:read', 'file:read'],
+    allowed_tools: ['DuckDuckGo Search', 'PDF Reader', 'Text Extractor', 'URL Fetcher'],
+    expiry_time: new Date(Date.now() + 3600000).toISOString(),
+    delegation_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJhN2YyYjNjOSIsInN1YiI6InJlc2VhcmNoIn0.sig',
+    jwt_signature: 'hmac-sha256:a7f2b3c9d1e4f6',
+    verification_status: 'verified',
+    issued_at: new Date(Date.now() - 3600000).toISOString(),
+    plan_hash: 'a7f2b3c9d1e4f6a8b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6',
+  },
+  {
+    agent_id: 'agt_analysis_001',
+    agent_name: 'Analysis Agent',
+    issued_by: 'Planner Agent',
+    delegated_scope: ['data:analyze', 'data:summarize', 'file:read'],
+    allowed_tools: ['NLP Engine', 'Statistical Analysis', 'Summary Generator', 'PDF Reader'],
+    expiry_time: new Date(Date.now() + 3600000).toISOString(),
+    delegation_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJiOGMzZDRlNSIsInN1YiI6ImFuYWx5c2lzIn0.sig',
+    jwt_signature: 'hmac-sha256:b8c3d4e5f6a7b8',
+    verification_status: 'verified',
+    issued_at: new Date(Date.now() - 3600000).toISOString(),
+    plan_hash: 'a7f2b3c9d1e4f6a8b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6',
+  },
+  {
+    agent_id: 'agt_report_001',
+    agent_name: 'Report Agent',
+    issued_by: 'Planner Agent',
+    delegated_scope: ['report:generate', 'report:format', 'file:write'],
+    allowed_tools: ['Document Generator', 'PDF Formatter', 'Markdown Writer', 'Chart Builder'],
+    expiry_time: new Date(Date.now() + 3600000).toISOString(),
+    delegation_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJjOWQ0ZTVmNiIsInN1YiI6InJlcG9ydCJ9.sig',
+    jwt_signature: 'hmac-sha256:c9d4e5f6a7b8c9',
+    verification_status: 'verified',
+    issued_at: new Date(Date.now() - 3600000).toISOString(),
+    plan_hash: 'a7f2b3c9d1e4f6a8b2c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6',
+  },
+];

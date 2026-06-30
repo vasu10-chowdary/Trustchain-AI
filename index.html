@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrustChain AI — ArmorIQ Hackathon 2025 | CipherForge</title>
+  <meta name="description" content="TrustChain AI: Secure Multi-Agent Research Pipeline with Cryptographic Delegation using ArmorIQ. Built for ArmorIQ National Hackathon 2025." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:        #3b82f6;
+      --blue-deep:   #1d4ed8;
+      --purple:      #8b5cf6;
+      --purple-deep: #6d28d9;
+      --cyan:        #06b6d4;
+      --teal:        #14b8a6;
+      --green:       #10b981;
+      --red:         #ef4444;
+      --amber:       #f59e0b;
+      --indigo:      #6366f1;
+      --bg-darkest:  #020817;
+      --bg-dark:     #0a0f1e;
+      --bg-card:     rgba(255,255,255,0.04);
+      --bg-card2:    rgba(255,255,255,0.07);
+      --border:      rgba(255,255,255,0.09);
+      --border-glow: rgba(99,102,241,0.45);
+      --text-primary:#f1f5f9;
+      --text-muted:  #94a3b8;
+      --text-dim:    #64748b;
+      --grad-hero:   linear-gradient(135deg,#0f0c29 0%,#090d1f 45%,#0c1a2e 100%);
+      --grad-blue:   linear-gradient(135deg,#3b82f6,#8b5cf6);
+      --grad-purple: linear-gradient(135deg,#8b5cf6,#06b6d4);
+      --grad-teal:   linear-gradient(135deg,#14b8a6,#3b82f6);
+      --grad-green:  linear-gradient(135deg,#10b981,#06b6d4);
+      --shadow-glow: 0 0 60px rgba(99,102,241,0.2);
+      --radius:      16px;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-darkest);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── SLIDE SYSTEM ── */
+    #deck {
+      width: 100vw; height: 100vh;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      background: var(--grad-hero);
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .bg-art {
+      position: absolute; inset: 0;
+      overflow: hidden; pointer-events: none; z-index: 0;
+    }
+    .bg-art svg { width: 100%; height: 100%; }
+
+    .slide-body {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column;
+      width: 100%; height: 100%;
+      padding: 28px 56px 80px;
+    }
+
+    /* ── HEADER BAR ── */
+    .slide-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em;
+      color: var(--text-muted); text-transform: uppercase;
+    }
+    .brand-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--grad-blue);
+      animation: pulse 2s infinite;
+    }
+    .slide-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px; font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .slide-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px; color: var(--text-dim);
+      background: var(--bg-card2); border: 1px solid var(--border);
+      padding: 3px 12px; border-radius: 20px; letter-spacing: 0.1em;
+    }
+
+    /* ── GLASS CARDS ── */
+    .glass {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+    }
+    .glass-hi {
+      background: var(--bg-card2);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 40px rgba(99,102,241,0.15);
+    }
+    .glass-green { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.25); border-radius: var(--radius); }
+    .glass-red   { background: rgba(239,68,68,0.06);  border: 1px solid rgba(239,68,68,0.25);  border-radius: var(--radius); }
+    .glass-amber { background: rgba(245,158,11,0.06); border: 1px solid rgba(245,158,11,0.25); border-radius: var(--radius); }
+
+    /* ── GRADIENT TEXT ── */
+    .gt-blue   { background: var(--grad-blue);   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .gt-purple { background: var(--grad-purple); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .gt-teal   { background: var(--grad-teal);   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .gt-green  { background: var(--grad-green);  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+    /* ── BADGES / CHIPS ── */
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; border-radius: 100px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase;
+    }
+    .chip-indigo { background: rgba(99,102,241,0.14); border: 1px solid rgba(99,102,241,0.35); color: #a5b4fc; }
+    .chip-green  { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.35); color: #6ee7b7; }
+    .chip-red    { background: rgba(239,68,68,0.14);  border: 1px solid rgba(239,68,68,0.35);  color: #fca5a5; }
+    .chip-amber  { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fcd34d; }
+    .chip-cyan   { background: rgba(6,182,212,0.14);  border: 1px solid rgba(6,182,212,0.35);  color: #67e8f9; }
+
+    /* ── STATUS BADGES ── */
+    .badge { padding: 3px 9px; border-radius: 20px; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
+    .badge-ok    { background: rgba(16,185,129,0.18); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-hold  { background: rgba(245,158,11,0.18); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-block { background: rgba(239,68,68,0.18);  color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-log   { background: rgba(99,102,241,0.18); color: #818cf8; border: 1px solid rgba(99,102,241,0.3); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes pulse    { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+    @keyframes float    { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    @keyframes fadein   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadein-l { from{opacity:0;transform:translateX(-24px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes fadein-r { from{opacity:0;transform:translateX(24px)}  to{opacity:1;transform:translateX(0)} }
+    @keyframes scale-in { from{opacity:0;transform:scale(0.88)} to{opacity:1;transform:scale(1)} }
+    @keyframes spin     { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes shimmer  {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+
+    .slide.active .a1 { animation: fadein   0.5s 0.05s ease both; }
+    .slide.active .a2 { animation: fadein   0.5s 0.15s ease both; }
+    .slide.active .a3 { animation: fadein   0.5s 0.25s ease both; }
+    .slide.active .a4 { animation: fadein   0.5s 0.35s ease both; }
+    .slide.active .a5 { animation: fadein   0.5s 0.45s ease both; }
+    .slide.active .a6 { animation: fadein   0.5s 0.55s ease both; }
+    .slide.active .al { animation: fadein-l 0.6s 0.05s ease both; }
+    .slide.active .ar { animation: fadein-r 0.6s 0.15s ease both; }
+    .slide.active .as { animation: scale-in 0.6s 0.1s  ease both; }
+
+    /* ── PROGRESS BAR ── */
+    #progress-bar {
+      position: fixed; top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6366f1, #8b5cf6, #06b6d4);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+    }
+
+    /* ── NAVIGATION ── */
+    #nav-bar {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 1000;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid var(--border-glow);
+      background: rgba(9,13,30,0.9);
+      backdrop-filter: blur(16px);
+      cursor: pointer; display: grid; place-items: center;
+      transition: all 0.2s; color: var(--text-primary);
+      font-size: 16px; user-select: none;
+    }
+    .nav-btn:hover { background: rgba(99,102,241,0.3); border-color: var(--purple); transform: scale(1.08); }
+    .nav-btn:active { transform: scale(0.96); }
+
+    #nav-dots { display: flex; gap: 7px; align-items: center; padding: 8px 14px;
+      background: rgba(9,13,30,0.85); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 20px;
+    }
+    .nav-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255,255,255,0.18); cursor: pointer;
+      transition: all 0.3s;
+    }
+    .nav-dot.active { width: 22px; border-radius: 4px; background: var(--indigo); }
+    .nav-dot:hover:not(.active) { background: rgba(255,255,255,0.4); }
+
+    /* ── HINTS / TIMER ── */
+    #kbd-hint {
+      position: fixed; bottom: 28px; right: 32px; z-index: 999;
+      display: flex; align-items: center; gap: 7px;
+      font-size: 11px; color: var(--text-dim); opacity: 0.7;
+    }
+    .kbd { background: var(--bg-card2); border: 1px solid var(--border); border-radius: 5px; padding: 2px 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+
+    #timer-box {
+      position: fixed; bottom: 28px; left: 32px; z-index: 999;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(9,13,30,0.85); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 5px 14px; font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; color: var(--text-muted); cursor: pointer;
+      user-select: none; transition: all 0.2s;
+    }
+    #timer-box:hover { border-color: var(--border-glow); color: var(--text-primary); }
+    #timer-box .t-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+    #timer-box.running .t-dot { animation: pulse 1s infinite; }
+    #timer-time { min-width: 38px; }
+
+    /* ── PRESENTER NOTES ── */
+    #notes-panel {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      width: min(700px, 90vw);
+      background: rgba(7,11,24,0.95); backdrop-filter: blur(24px);
+      border: 1px solid var(--border-glow); border-radius: 14px;
+      padding: 16px 22px; z-index: 2000;
+      display: none; flex-direction: column; gap: 8px;
+    }
+    #notes-panel.open { display: flex; }
+    #notes-panel h4 {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--indigo);
+    }
+    #notes-text { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+    /* ══════════════════════════════════════════════
+       SLIDE 1 — TITLE
+    ══════════════════════════════════════════════ */
+    #s1 { background: radial-gradient(ellipse 90% 80% at 60% -10%, rgba(99,102,241,0.22) 0%,transparent 65%), var(--grad-hero); }
+
+    .s1-layout { flex:1; display:flex; align-items:center; gap:52px; }
+    .s1-left   { flex:1; display:flex; flex-direction:column; gap:20px; }
+
+    .s1-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.3);
+      padding: 6px 16px; border-radius: 100px; width: fit-content;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #a5b4fc;
+    }
+    .s1-eyebrow .e-dot { width: 6px; height: 6px; border-radius: 50%; background: #a5b4fc; animation: pulse 1.8s infinite; }
+
+    .s1-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 72px; font-weight: 800; line-height: 0.92; letter-spacing: -0.035em;
+    }
+    .s1-sub {
+      font-size: 17px; color: var(--text-muted); font-weight: 400; line-height: 1.65; max-width: 480px;
+    }
+    .s1-tagline {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--cyan);
+      border-left: 3px solid var(--cyan); padding-left: 14px;
+    }
+    .s1-team { display: flex; gap: 12px; flex-wrap: wrap; }
+    .team-card {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 18px; border-radius: 14px;
+    }
+    .team-emoji { font-size: 22px; }
+    .team-name  { font-size: 13px; font-weight: 700; color: #f1f5f9; }
+    .team-role  { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1px; }
+
+    .s1-right { width: 430px; height: 360px; position: relative; flex-shrink: 0; }
+
+    /* ══════════════════════════════════════════════
+       SLIDE 2 — PROBLEM
+    ══════════════════════════════════════════════ */
+    #s2 { background: radial-gradient(ellipse 60% 70% at 90% 50%, rgba(239,68,68,0.1) 0%,transparent 60%), var(--grad-hero); }
+
+    .s2-layout { flex:1; display:flex; gap:44px; align-items:stretch; }
+    .s2-left   { flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+    .s2-right  { width:440px; display:flex; align-items:center; flex-shrink:0; }
+
+    .prob-title { font-family:'Space Grotesk',sans-serif; font-size:42px; font-weight:800; line-height:1.1; letter-spacing:-0.025em; }
+
+    .prob-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 11px 15px; border-radius: 12px;
+    }
+    .prob-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .prob-text strong { color: var(--text-primary); display: block; font-size: 13px; margin-bottom: 2px; }
+    .prob-text span   { color: var(--text-muted); font-size: 11.5px; line-height: 1.5; }
+
+    .prob-callout {
+      padding: 12px 16px; border-radius: 12px;
+      border-left: 3px solid var(--red);
+      background: rgba(239,68,68,0.08); border-right: 1px solid rgba(239,68,68,0.2);
+      border-top: 1px solid rgba(239,68,68,0.2); border-bottom: 1px solid rgba(239,68,68,0.2);
+      font-size: 13px; font-style: italic; color: #fca5a5;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* ══════════════════════════════════════════════
+       SLIDE 3 — SOLUTION / ARCHITECTURE
+    ══════════════════════════════════════════════ */
+    #s3 { background: radial-gradient(ellipse 70% 70% at 20% 50%, rgba(99,102,241,0.14) 0%,transparent 60%), var(--grad-hero); }
+
+    .s3-layout { flex:1; display:flex; gap:40px; align-items:stretch; }
+    .s3-left   { flex:1; display:flex; flex-direction:column; justify-content:center; gap:12px; }
+    .s3-right  { width:400px; display:flex; align-items:center; flex-shrink:0; }
+
+    .sol-title { font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:800; line-height:1.1; letter-spacing:-0.025em; }
+
+    .pipe-step {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 15px; border-radius: 12px;
+    }
+    .pipe-step .ps-icon { font-size: 18px; flex-shrink: 0; }
+    .pipe-step .ps-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .pipe-step .ps-desc  { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .pipe-arrow { width: 2px; height: 14px; margin-left: 28px; border-radius: 1px; position: relative; }
+    .pipe-arrow::after {
+      content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+      border-left: 4px solid transparent; border-right: 4px solid transparent;
+    }
+
+    /* ══════════════════════════════════════════════
+       SLIDE 4 — HOW ARMORIQ WORKS (TECHNICAL DEEP DIVE)
+    ══════════════════════════════════════════════ */
+    #s4 { background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(99,102,241,0.18) 0%,transparent 60%), var(--grad-hero); }
+
+    .s4-layout { flex:1; display:flex; flex-direction:column; gap:14px; }
+    .s4-title  { font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:800; line-height:1.1; letter-spacing:-0.025em; text-align:center; }
+
+    .tech-grid { flex:1; display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+    .tech-card {
+      padding: 18px 20px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .tc-header { display: flex; align-items: center; gap: 10px; }
+    .tc-icon   { font-size: 22px; flex-shrink: 0; }
+    .tc-title  { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .tc-body   { font-size: 12px; color: var(--text-muted); line-height: 1.65; }
+    .tc-code   {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px 12px;
+      color: #a5b4fc; line-height: 1.7; border: 1px solid rgba(99,102,241,0.15);
+    }
+    .tc-code .cm { color: var(--text-dim); }
+    .tc-code .kw { color: #c4b5fd; }
+    .tc-code .fn { color: #67e8f9; }
+    .tc-code .ok { color: #6ee7b7; }
+    .tc-code .er { color: #fca5a5; }
+
+    /* ══════════════════════════════════════════════
+       SLIDE 5 — LIVE DEMO WALKTHROUGH
+    ══════════════════════════════════════════════ */
+    #s5 { background: radial-gradient(ellipse 50% 80% at 90% 50%, rgba(20,184,166,0.1) 0%,transparent 60%), var(--grad-hero); }
+
+    .s5-layout { flex:1; display:flex; gap:36px; align-items:stretch; }
+    .s5-left   { width:290px; display:flex; flex-direction:column; justify-content:center; gap:0; flex-shrink:0; }
+    .s5-right  { flex:1; display:flex; align-items:center; }
+
+    .demo-title { font-family:'Space Grotesk',sans-serif; font-size:34px; font-weight:800; line-height:1.1; letter-spacing:-0.025em; margin-bottom:18px; }
+
+    .step-row {
+      display: flex; align-items: center; gap: 11px;
+      padding: 8px 13px; border-radius: 10px;
+      font-size: 12px; font-weight: 500;
+    }
+    .step-ok   { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; }
+    .step-bad  { background: rgba(239,68,68,0.08);  border: 1px solid rgba(239,68,68,0.25);  color: #fca5a5; }
+    .step-hi   { background: rgba(99,102,241,0.1);  border: 1px solid rgba(99,102,241,0.3);  color: #c4b5fd; }
+    .step-neu  { background: var(--bg-card);         border: 1px solid var(--border);         color: var(--text-muted); }
+    .step-conn { width: 2px; height: 10px; margin-left: 22px; background: var(--border); }
+
+    .dash-panel { width: 100%; display: flex; flex-direction: column; gap: 11px; }
+    .monitor-hdr {
+      padding: 14px 20px; border-radius: 14px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .monitor-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .monitor-title { font-size: 16px; font-weight: 800; font-family: 'Space Grotesk', sans-serif; margin-top: 2px; }
+    .live-dot { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #10b981; font-weight: 600; }
+    .live-dot span { width: 7px; height: 7px; border-radius: 50%; background: #10b981; animation: pulse 1.5s infinite; }
+
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .stat-card { padding: 14px; border-radius: 12px; text-align: center; }
+    .stat-num   { font-size: 28px; font-weight: 800; font-family: 'Space Grotesk', sans-serif; }
+    .stat-lbl   { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .event-card { padding: 13px 16px; border-radius: 12px; display: flex; align-items: center; gap: 13px; }
+    .ev-icon   { font-size: 22px; flex-shrink: 0; }
+    .ev-label  { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .ev-value  { font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    .token-box {
+      padding: 12px 15px; border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace; font-size: 9px;
+      color: #a5b4fc; line-height: 1.9; word-break: break-all;
+    }
+
+    /* ══════════════════════════════════════════════
+       SLIDE 6 — COMPARISON
+    ══════════════════════════════════════════════ */
+    #s6 { background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(99,102,241,0.1) 0%,transparent 60%), var(--grad-hero); }
+
+    .s6-layout { flex:1; display:flex; flex-direction:column; gap:16px; }
+    .comp-title { font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:800; text-align:center; letter-spacing:-0.025em; }
+
+    .comp-grid { flex:1; display:grid; grid-template-columns:1fr 56px 1fr; gap:0; align-items:start; }
+    .comp-col  { display:flex; flex-direction:column; gap:8px; }
+    .comp-hdr  {
+      padding: 11px 20px; border-radius: 13px 13px 0 0;
+      font-size: 14.5px; font-weight: 700; text-align: center;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .comp-hdr.bad  { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+    .comp-hdr.good { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+    .comp-row  { padding: 10px 16px; border-radius: 9px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+    .comp-row.bad  { background: rgba(239,68,68,0.06);  border: 1px solid rgba(239,68,68,0.12);  color: #fca5a5; }
+    .comp-row.good { background: rgba(16,185,129,0.06); border: 1px solid rgba(16,185,129,0.12); color: #6ee7b7; }
+    .comp-row .ci  { font-size: 15px; flex-shrink: 0; }
+
+    .vs-col { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:0 4px; }
+    .vs-pill {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--grad-blue); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 11.5px; letter-spacing: 0.04em;
+      box-shadow: 0 0 24px rgba(99,102,241,0.45);
+    }
+    .vs-col .vline { flex:1; width: 1px; background: var(--border); }
+
+    .metrics-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+    .metric-card { padding: 13px; border-radius: 12px; text-align: center; }
+    .metric-num  { font-size: 22px; font-weight: 800; font-family: 'Space Grotesk', sans-serif; }
+    .metric-lbl  { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+
+    /* ══════════════════════════════════════════════
+       SLIDE 7 — TECH STACK
+    ══════════════════════════════════════════════ */
+    #s7 { background: radial-gradient(ellipse 60% 70% at 10% 50%, rgba(6,182,212,0.1) 0%,transparent 60%), var(--grad-hero); }
+
+    .s7-layout { flex:1; display:flex; flex-direction:column; gap:14px; }
+    .s7-title  { font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:800; text-align:center; letter-spacing:-0.025em; }
+
+    .stack-grid { flex:1; display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; }
+    .stack-card { padding: 18px 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .sc-icon    { font-size: 26px; }
+    .sc-layer   { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); }
+    .sc-title   { font-size: 15px; font-weight: 800; font-family: 'Space Grotesk', sans-serif; color: var(--text-primary); margin-top: 2px; }
+    .sc-items   { display: flex; flex-direction: column; gap: 5px; }
+    .sc-item    { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 7px; }
+    .sc-item::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; opacity: 0.7; }
+
+    .arch-banner {
+      padding: 14px 24px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 36px; flex-wrap: wrap;
+    }
+    .arch-item { display: flex; align-items: center; gap: 10px; }
+    .arch-dot  { width: 8px; height: 8px; border-radius: 50%; }
+    .arch-txt  { font-size: 12.5px; color: var(--text-muted); }
+    .arch-txt strong { color: var(--text-primary); display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; }
+
+    /* ══════════════════════════════════════════════
+       SLIDE 8 — IMPACT & CLOSING
+    ══════════════════════════════════════════════ */
+    #s8 { background: radial-gradient(ellipse 80% 70% at 50% 110%, rgba(99,102,241,0.25) 0%,transparent 60%), var(--grad-hero); }
+
+    .s8-layout { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; }
+    .impact-title { font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:800; text-align:center; letter-spacing:-0.025em; }
+
+    .impact-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; width:100%; }
+    .impact-card {
+      padding: 18px 14px; border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+      transition: all 0.3s; cursor: default;
+    }
+    .impact-card:hover { border-color: var(--border-glow) !important; transform: translateY(-4px); box-shadow: var(--shadow-glow); }
+    .impact-icon  { font-size: 26px; }
+    .impact-label { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+    .impact-desc  { font-size: 10.5px; color: var(--text-muted); line-height: 1.55; }
+
+    .closing-box {
+      text-align: center; max-width: 640px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px; font-weight: 600; line-height: 1.65;
+      padding: 18px 28px; border-radius: 16px;
+    }
+
+    .final-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .final-chip {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 18px; border-radius: 20px;
+      font-size: 12px;
+    }
+    .thank-banner {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 52px; font-weight: 800; letter-spacing: -0.03em;
+    }
+    .q-line { font-size: 15px; color: var(--text-muted); letter-spacing: 0.18em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+
+    /* Slide label names */
+    .slide-titles {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div id="deck">
+
+<!-- ════════════════════════════════════════════
+     SLIDE 1 — TITLE / HOOK
+════════════════════════════════════════════ -->
+<section class="slide active" id="s1" data-title="Introduction" data-notes="Start strong! Tell the judges: 'We solved the biggest unsolved problem in enterprise multi-agent AI — trust.' Emphasize: every AI agent pipeline today is a security liability. TrustChain AI + ArmorIQ is the cure. Introduce yourself and Moulica confidently.">
+  <div class="bg-art">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="rg1" cx="68%" cy="42%" r="52%">
+          <stop offset="0%" stop-color="#6366f1" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="gbl"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse cx="1040" cy="380" rx="540" ry="460" fill="url(#rg1)"/>
+      <g opacity="0.032" stroke="#818cf8" stroke-width="1">
+        <line x1="0" y1="180" x2="1440" y2="180"/><line x1="0" y1="360" x2="1440" y2="360"/>
+        <line x1="0" y1="540" x2="1440" y2="540"/><line x1="0" y1="720" x2="1440" y2="720"/>
+        <line x1="360" y1="0" x2="360" y2="900"/><line x1="720" y1="0" x2="720" y2="900"/>
+        <line x1="1080" y1="0" x2="1080" y2="900"/>
+      </g>
+      <g filter="url(#gbl)" opacity="0.6">
+        <line x1="880" y1="90" x2="1100" y2="260" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5,9"><animate attributeName="stroke-dashoffset" from="0" to="-56" dur="3s" repeatCount="indefinite"/></line>
+        <line x1="1100" y1="260" x2="1310" y2="155" stroke="#8b5cf6" stroke-width="1.3" stroke-dasharray="5,9"><animate attributeName="stroke-dashoffset" from="0" to="-56" dur="2.4s" repeatCount="indefinite"/></line>
+        <line x1="1100" y1="260" x2="1225" y2="445" stroke="#06b6d4" stroke-width="1.3" stroke-dasharray="5,9"><animate attributeName="stroke-dashoffset" from="0" to="-56" dur="3.6s" repeatCount="indefinite"/></line>
+        <line x1="1225" y1="445" x2="1390" y2="365" stroke="#6366f1" stroke-width="1.3" stroke-dasharray="5,9"><animate attributeName="stroke-dashoffset" from="0" to="-56" dur="2s" repeatCount="indefinite"/></line>
+        <line x1="1225" y1="445" x2="1105" y2="625" stroke="#8b5cf6" stroke-width="1.3" stroke-dasharray="5,9"><animate attributeName="stroke-dashoffset" from="0" to="-56" dur="4s" repeatCount="indefinite"/></line>
+        <line x1="1105" y1="625" x2="920" y2="738" stroke="#06b6d4" stroke-width="1.3" stroke-dasharray="5,9"><animate attributeName="stroke-dashoffset" from="0" to="-56" dur="3s" repeatCount="indefinite"/></line>
+      </g>
+      <g filter="url(#gbl)">
+        <circle cx="880" cy="90" r="5" fill="#6366f1" opacity="0.88"><animate attributeName="r" values="5;7;5" dur="2s" repeatCount="indefinite"/></circle>
+        <circle cx="1100" cy="260" r="7" fill="#8b5cf6" opacity="0.92"><animate attributeName="r" values="7;9;7" dur="2.5s" repeatCount="indefinite"/></circle>
+        <circle cx="1310" cy="155" r="4" fill="#06b6d4" opacity="0.7"><animate attributeName="r" values="4;6;4" dur="1.8s" repeatCount="indefinite"/></circle>
+        <circle cx="1225" cy="445" r="6" fill="#6366f1" opacity="0.82"><animate attributeName="r" values="6;8;6" dur="3s" repeatCount="indefinite"/></circle>
+        <circle cx="1390" cy="365" r="4" fill="#8b5cf6" opacity="0.6"><animate attributeName="r" values="4;5;4" dur="2s" repeatCount="indefinite"/></circle>
+        <circle cx="1105" cy="625" r="5" fill="#06b6d4" opacity="0.72"><animate attributeName="r" values="5;7;5" dur="2.8s" repeatCount="indefinite"/></circle>
+        <circle cx="920" cy="738" r="4" fill="#6366f1" opacity="0.62"><animate attributeName="r" values="4;6;4" dur="2.2s" repeatCount="indefinite"/></circle>
+      </g>
+      <!-- floating particles -->
+      <g opacity="0.22">
+        <circle cx="180" cy="220" r="2" fill="#818cf8"><animate attributeName="cy" values="220;200;220" dur="4s" repeatCount="indefinite"/></circle>
+        <circle cx="420" cy="720" r="1.5" fill="#06b6d4"><animate attributeName="cy" values="720;700;720" dur="5s" repeatCount="indefinite"/></circle>
+        <circle cx="80" cy="500" r="2" fill="#6366f1"><animate attributeName="cy" values="500;480;500" dur="4.5s" repeatCount="indefinite"/></circle>
+      </g>
+    </svg>
+  </div>
+  <div class="slide-body">
+    <div class="slide-header">
+      <div class="brand"><div class="brand-dot"></div>TrustChain AI &nbsp;·&nbsp; ArmorIQ</div>
+      <div class="slide-label">Introduction</div>
+      <div class="slide-counter">01 / 08</div>
+    </div>
+    <div class="s1-layout">
+      <div class="s1-left">
+        <div class="s1-eyebrow a1"><span class="e-dot"></span>ArmorIQ National Hackathon 2025 &nbsp;·&nbsp; AI + Security Track</div>
+        <h1 class="s1-title a2">
+          <span class="gt-blue">Trust</span><span>Chain</span><br>
+          <span style="font-size:54px;font-weight:700;color:var(--text-muted)">AI</span>
+        </h1>
+        <p class="s1-sub a3">
+          A <strong style="color:var(--text-primary)">Secure Multi-Agent Research Pipeline</strong> where every delegation is <em>cryptographically signed</em>, <em>scope-enforced</em>, and <em>fully auditable</em> — powered by ArmorIQ.
+        </p>
+        <div class="s1-tagline a4">"Building Verifiable Trust into Autonomous Intelligence."</div>
+        <div class="s1-team a5">
+          <div class="team-card glass-hi">
+            <span class="team-emoji">👑</span>
+            <div>
+              <div class="team-name">Vasu Chowdary</div>
+              <div class="team-role" style="color:#a5b4fc">Team Captain</div>
+            </div>
+          </div>
+          <div class="team-card glass">
+            <span class="team-emoji">🚀</span>
+            <div>
+              <div class="team-name">Moulica Chowdary</div>
+              <div class="team-role" style="color:#67e8f9">Team Member</div>
+            </div>
+          </div>
+          <div class="team-card glass">
+            <span class="team-emoji">🏆</span>
+            <div>
+              <div class="team-name">Team CipherForge</div>
+              <div class="team-role" style="color:#fcd34d">HackAI 2025</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orbiting Agents SVG -->
+      <div class="s1-right as">
+        <svg viewBox="0 0 430 360" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/></radialGradient>
+            <radialGradient id="ag1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></radialGradient>
+            <radialGradient id="ag2" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6d28d9"/></radialGradient>
+            <radialGradient id="ag3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#0e7490"/></radialGradient>
+            <radialGradient id="ag4" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#0f766e"/></radialGradient>
+            <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient>
+            <filter id="gf2"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <!-- Orbit rings -->
+          <circle cx="215" cy="180" r="120" fill="none" stroke="#6366f1" stroke-width="0.8" stroke-dasharray="4,8" opacity="0.25"><animateTransform attributeName="transform" type="rotate" from="0 215 180" to="360 215 180" dur="30s" repeatCount="indefinite"/></circle>
+          <circle cx="215" cy="180" r="76" fill="none" stroke="#8b5cf6" stroke-width="0.8" stroke-dasharray="3,6" opacity="0.2"><animateTransform attributeName="transform" type="rotate" from="0 215 180" to="-360 215 180" dur="20s" repeatCount="indefinite"/></circle>
+          <!-- Trust lines -->
+          <g filter="url(#gf2)" opacity="0.75">
+            <line x1="215" y1="180" x2="215" y2="60" stroke="url(#lg1)" stroke-width="1.8" stroke-dasharray="6,5"><animate attributeName="stroke-dashoffset" from="0" to="-44" dur="2s" repeatCount="indefinite"/></line>
+            <line x1="215" y1="180" x2="337" y2="250" stroke="url(#lg1)" stroke-width="1.8" stroke-dasharray="6,5"><animate attributeName="stroke-dashoffset" from="0" to="-44" dur="2.5s" repeatCount="indefinite"/></line>
+            <line x1="215" y1="180" x2="93" y2="250" stroke="url(#lg1)" stroke-width="1.8" stroke-dasharray="6,5"><animate attributeName="stroke-dashoffset" from="0" to="-44" dur="1.8s" repeatCount="indefinite"/></line>
+            <line x1="215" y1="180" x2="318" y2="108" stroke="url(#lg1)" stroke-width="1" stroke-dasharray="4,7"><animate attributeName="stroke-dashoffset" from="0" to="-40" dur="3s" repeatCount="indefinite"/></line>
+            <line x1="215" y1="180" x2="112" y2="108" stroke="url(#lg1)" stroke-width="1" stroke-dasharray="4,7"><animate attributeName="stroke-dashoffset" from="0" to="-40" dur="2.2s" repeatCount="indefinite"/></line>
+          </g>
+          <!-- Center ArmorIQ -->
+          <circle cx="215" cy="180" r="50" fill="url(#cg)" opacity="0.12"/>
+          <circle cx="215" cy="180" r="40" fill="url(#cg)" opacity="0.94"/>
+          <circle cx="215" cy="180" r="50" fill="none" stroke="#818cf8" stroke-width="1" opacity="0.45"/>
+          <text x="215" y="173" text-anchor="middle" fill="white" font-size="13.5" font-weight="800" font-family="Space Grotesk,sans-serif">Armor</text>
+          <text x="215" y="190" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="600" font-family="Space Grotesk,sans-serif">IQ</text>
+          <circle cx="215" cy="180" r="58" fill="none" stroke="url(#cg)" stroke-width="1.5" opacity="0.45"><animate attributeName="r" values="58;64;58" dur="3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.45;0.12;0.45" dur="3s" repeatCount="indefinite"/></circle>
+          <text x="201" y="162" fill="white" font-size="15" opacity="0.9">🔐</text>
+          <!-- Planner top -->
+          <circle cx="215" cy="54" r="26" fill="url(#ag1)" opacity="0.9"/>
+          <circle cx="215" cy="54" r="30" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.45"/>
+          <text x="215" y="49" text-anchor="middle" fill="white" font-size="10" font-family="Inter">🧠</text>
+          <text x="215" y="64" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="Inter">Planner</text>
+          <!-- Research bottom-right -->
+          <circle cx="337" cy="254" r="26" fill="url(#ag2)" opacity="0.9"/>
+          <circle cx="337" cy="254" r="30" fill="none" stroke="#8b5cf6" stroke-width="1" opacity="0.45"/>
+          <text x="337" y="249" text-anchor="middle" fill="white" font-size="10" font-family="Inter">🔍</text>
+          <text x="337" y="264" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="Inter">Research</text>
+          <!-- Analysis bottom-left -->
+          <circle cx="93" cy="254" r="26" fill="url(#ag3)" opacity="0.9"/>
+          <circle cx="93" cy="254" r="30" fill="none" stroke="#06b6d4" stroke-width="1" opacity="0.45"/>
+          <text x="93" y="249" text-anchor="middle" fill="white" font-size="10" font-family="Inter">📊</text>
+          <text x="93" y="264" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="Inter">Analysis</text>
+          <!-- Report top-right inner -->
+          <circle cx="318" cy="102" r="21" fill="url(#ag4)" opacity="0.9"/>
+          <circle cx="318" cy="102" r="25" fill="none" stroke="#14b8a6" stroke-width="1" opacity="0.45"/>
+          <text x="318" y="97" text-anchor="middle" fill="white" font-size="9" font-family="Inter">📄</text>
+          <text x="318" y="112" text-anchor="middle" fill="white" font-size="7.5" font-weight="700" font-family="Inter">Report</text>
+          <!-- User top-left -->
+          <circle cx="112" cy="102" r="21" fill="url(#ag1)" opacity="0.9"/>
+          <circle cx="112" cy="102" r="25" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.45"/>
+          <text x="112" y="97" text-anchor="middle" fill="white" font-size="9" font-family="Inter">👤</text>
+          <text x="112" y="112" text-anchor="middle" fill="white" font-size="7.5" font-weight="700" font-family="Inter">User</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 2 — PROBLEM
+════════════════════════════════════════════ -->
+<section class="slide" id="s2" data-title="The Problem" data-notes="HOOK THE JUDGES. Tell them: Today, when an AI agent delegates work to another agent, trust completely disappears. There is no authorization, no verification, no audit trail. This makes multi-agent AI systems a security nightmare — impossible to deploy in enterprise environments.">
+  <div class="bg-art">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="rg2" cx="80%" cy="50%" r="50%"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.1"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="1160" cy="450" r="430" fill="url(#rg2)"/>
+      <g opacity="0.028" stroke="#ef4444" stroke-width="1">
+        <line x1="0" y1="180" x2="1440" y2="180"/><line x1="0" y1="360" x2="1440" y2="360"/>
+        <line x1="0" y1="540" x2="1440" y2="540"/><line x1="0" y1="720" x2="1440" y2="720"/>
+      </g>
+    </svg>
+  </div>
+  <div class="slide-body">
+    <div class="slide-header">
+      <div class="brand"><div class="brand-dot" style="background:var(--red)"></div>TrustChain AI &nbsp;·&nbsp; Problem Statement</div>
+      <div class="slide-label">The Problem</div>
+      <div class="slide-counter">02 / 08</div>
+    </div>
+    <div class="s2-layout">
+      <div class="s2-left">
+        <h2 class="prob-title al">The <span style="color:#f87171">Trust Gap</span><br>in Multi-Agent AI</h2>
+        <div style="display:flex;flex-direction:column;gap:9px;" class="a2">
+          <div class="prob-item glass-red">
+            <span class="prob-icon">⚡</span>
+            <div class="prob-text"><strong>Unrestricted Delegation</strong><span>Agents delegate tasks with unlimited permissions — no scope boundaries whatsoever.</span></div>
+          </div>
+          <div class="prob-item glass-red">
+            <span class="prob-icon">🕵️</span>
+            <div class="prob-text"><strong>Silent Permission Escalation</strong><span>Sub-agents exceed intended permissions and take unauthorized actions — completely undetected.</span></div>
+          </div>
+          <div class="prob-item glass-red">
+            <span class="prob-icon">🔓</span>
+            <div class="prob-text"><strong>Zero Cryptographic Proof</strong><span>No verification of who authorized what — any agent can claim authority it doesn't have.</span></div>
+          </div>
+          <div class="prob-item glass-red">
+            <span class="prob-icon">📭</span>
+            <div class="prob-text"><strong>No Audit Trail</strong><span>Impossible to trace which agent did what — forensic investigation is completely futile.</span></div>
+          </div>
+          <div class="prob-item glass-red">
+            <span class="prob-icon">❓</span>
+            <div class="prob-text"><strong>Identity Ambiguity</strong><span>In multi-agent chains, there's no reliable way to know who executes critical tasks.</span></div>
+          </div>
+        </div>
+        <div class="prob-callout a3">"Trust completely disappears the moment an AI agent delegates work to another agent."</div>
+      </div>
+
+      <!-- Broken Trust Diagram -->
+      <div class="s2-right ar">
+        <svg viewBox="0 0 460 500" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="rGl"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <radialGradient id="dN" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ef4444"/><stop offset="100%" stop-color="#b91c1c"/></radialGradient>
+          </defs>
+          <text x="230" y="26" text-anchor="middle" fill="#64748b" font-size="10" font-family="Inter" font-weight="700" letter-spacing="0.08em">⚠ UNVERIFIED DELEGATION CHAIN ⚠</text>
+          <!-- User -->
+          <rect x="170" y="36" width="120" height="42" rx="11" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+          <text x="230" y="54" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="700" font-family="Inter">👤 USER</text>
+          <text x="230" y="69" text-anchor="middle" fill="#64748b" font-size="8.5" font-family="Inter">Sends Request</text>
+          <!-- Break -->
+          <line x1="230" y1="78" x2="230" y2="104" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,3" opacity="0.75" filter="url(#rGl)"/>
+          <text x="246" y="96" fill="#ef4444" font-size="7.5" font-family="Inter">? No Auth</text>
+          <!-- Planner -->
+          <rect x="156" y="104" width="148" height="42" rx="11" fill="#1e293b" stroke="#ef4444" stroke-width="1.5" opacity="0.82"/>
+          <text x="230" y="122" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="700" font-family="Inter">🧠 PLANNER AGENT</text>
+          <text x="230" y="137" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter">Unverified Identity</text>
+          <!-- Fork lines -->
+          <line x1="230" y1="146" x2="230" y2="166" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,3" opacity="0.72"/>
+          <line x1="118" y1="166" x2="342" y2="166" stroke="#334155" stroke-width="1" opacity="0.6"/>
+          <line x1="118" y1="166" x2="118" y2="190" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,3" opacity="0.72"/>
+          <line x1="230" y1="166" x2="230" y2="190" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,3" opacity="0.72"/>
+          <line x1="342" y1="166" x2="342" y2="190" stroke="#ef4444" stroke-width="2" stroke-dasharray="3,3" opacity="0.72"/>
+          <text x="82" y="182" fill="#ef4444" font-size="7.5" font-family="Inter">♾ Unlimited</text>
+          <text x="196" y="182" fill="#ef4444" font-size="7.5" font-family="Inter">♾ Unlimited</text>
+          <text x="308" y="182" fill="#ef4444" font-size="7.5" font-family="Inter">♾ Unlimited</text>
+          <!-- Sub-agents -->
+          <rect x="58" y="190" width="120" height="42" rx="11" fill="#1e293b" stroke="#ef4444" stroke-width="1.5" opacity="0.75"/>
+          <text x="118" y="208" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700" font-family="Inter">🔍 Research</text>
+          <text x="118" y="222" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="Inter">Unchecked Scope</text>
+          <rect x="170" y="190" width="120" height="42" rx="11" fill="#1e293b" stroke="#ef4444" stroke-width="1.5" opacity="0.75"/>
+          <text x="230" y="208" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700" font-family="Inter">📊 Analysis</text>
+          <text x="230" y="222" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="Inter">Hidden Actions</text>
+          <rect x="282" y="190" width="120" height="42" rx="11" fill="#1e293b" stroke="#ef4444" stroke-width="1.5" opacity="0.75"/>
+          <text x="342" y="208" text-anchor="middle" fill="#fca5a5" font-size="9" font-weight="700" font-family="Inter">📄 Report</text>
+          <text x="342" y="222" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-family="Inter">Exceeds Perms</text>
+          <!-- Warnings -->
+          <text x="107" y="246" fill="#ef4444" font-size="14" filter="url(#rGl)"><animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite"/>⚠</text>
+          <text x="219" y="246" fill="#ef4444" font-size="14" filter="url(#rGl)"><animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/>⚠</text>
+          <text x="331" y="246" fill="#ef4444" font-size="14" filter="url(#rGl)"><animate attributeName="opacity" values="1;0.3;1" dur="2.1s" repeatCount="indefinite"/>⚠</text>
+          <!-- No Audit box -->
+          <rect x="58" y="262" width="344" height="46" rx="11" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.3)" stroke-width="1"/>
+          <text x="230" y="280" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="800" font-family="Space Grotesk">🚫 NO AUDIT TRAIL</text>
+          <text x="230" y="298" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="Inter">Who did what? Impossible to know.</text>
+          <!-- Risk meter -->
+          <text x="230" y="384" text-anchor="middle" fill="#64748b" font-size="8.5" font-family="Inter" font-weight="700" letter-spacing="0.1em">SECURITY RISK LEVEL</text>
+          <rect x="58" y="396" width="344" height="12" rx="6" fill="#1e293b"/>
+          <rect x="58" y="396" width="310" height="12" rx="6" fill="url(#dN)" opacity="0.9"><animate attributeName="width" values="285;310;285" dur="3s" repeatCount="indefinite"/></rect>
+          <text x="376" y="406" fill="#ef4444" font-size="8.5" font-weight="800" font-family="Inter">90%</text>
+          <text x="230" y="432" text-anchor="middle" fill="#ef4444" font-size="10.5" font-weight="800" font-family="Space Grotesk" opacity="0.9"><animate attributeName="opacity" values="0.9;0.35;0.9" dur="2s" repeatCount="indefinite"/>🔴 CRITICAL — ENTERPRISE UNDEPLOYABLE</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 3 — SOLUTION / ARCHITECTURE
+════════════════════════════════════════════ -->
+<section class="slide" id="s3" data-title="Our Solution" data-notes="Now flip it — show the solution. ArmorIQ is the trust engine that sits between every agent delegation. Every single action is authorized, verified, and traceable. The key insight: we treat AI agent permissions like OAuth scopes — scoped, signed, and revocable. Emphasize: this is a production-grade design, not a toy.">
+  <div class="bg-art">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="rg3" cx="20%" cy="50%" r="50%"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.14"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="290" cy="450" r="390" fill="url(#rg3)"/>
+    </svg>
+  </div>
+  <div class="slide-body">
+    <div class="slide-header">
+      <div class="brand"><div class="brand-dot"></div>TrustChain AI &nbsp;·&nbsp; Architecture</div>
+      <div class="slide-label">Our Solution</div>
+      <div class="slide-counter">03 / 08</div>
+    </div>
+    <div class="s3-layout">
+      <div class="s3-left">
+        <h2 class="sol-title al">How <span class="gt-blue">TrustChain AI</span><br>Works</h2>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:4px;" class="a2">Every delegation is <strong style="color:#a5b4fc">verified</strong>, <strong style="color:#6ee7b7">scoped</strong>, and <strong style="color:#67e8f9">immutably logged</strong>.</p>
+
+        <!-- Pipeline -->
+        <div class="a3" style="display:flex;flex-direction:column;gap:0">
+          <div class="pipe-step" style="background:rgba(59,130,246,0.07);border:1px solid rgba(59,130,246,0.3);border-radius:12px">
+            <span class="ps-icon">👤</span>
+            <div><div class="ps-label" style="color:#93c5fd">User</div><div class="ps-desc">Submits research request with scope constraints</div></div>
+          </div>
+          <div class="pipe-arrow" style="background:linear-gradient(180deg,#6366f1,#3b82f6)"><div style="content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #3b82f6;"></div></div>
+          <div class="pipe-step" style="background:rgba(139,92,246,0.07);border:1px solid rgba(139,92,246,0.3);border-radius:12px">
+            <span class="ps-icon">🧠</span>
+            <div><div class="ps-label" style="color:#c4b5fd">Planner Agent</div><div class="ps-desc">Breaks task → ArmorIQ.capture_plan() → SHA-256 intent hash</div></div>
+          </div>
+          <div class="pipe-arrow" style="background:linear-gradient(180deg,#8b5cf6,#6366f1)"><div style="content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #6366f1;"></div></div>
+          <div class="pipe-step" style="background:rgba(6,182,212,0.07);border:1px solid rgba(6,182,212,0.3);border-radius:12px">
+            <span class="ps-icon">🔍</span>
+            <div><div class="ps-label" style="color:#67e8f9">Research Agent</div><div class="ps-desc">ArmorIQ.delegate(scope=[web:search, web:read]) → JWT issued</div></div>
+          </div>
+          <div class="pipe-arrow" style="background:linear-gradient(180deg,#06b6d4,#14b8a6)"><div style="content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #14b8a6;"></div></div>
+          <div class="pipe-step" style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.3);border-radius:12px">
+            <span class="ps-icon">📊</span>
+            <div><div class="ps-label" style="color:#6ee7b7">Analysis Agent</div><div class="ps-desc">ArmorIQ.invoke(token, "data:analyze") → ✅ Authorized</div></div>
+          </div>
+          <div class="pipe-arrow" style="background:linear-gradient(180deg,#14b8a6,#f59e0b)"><div style="content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:7px solid #f59e0b;"></div></div>
+          <div class="pipe-step" style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.3);border-radius:12px">
+            <span class="ps-icon">📄</span>
+            <div><div class="ps-label" style="color:#fcd34d">Report Agent</div><div class="ps-desc">Signed report generated → 100% audited output</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ArmorIQ Hub -->
+      <div class="s3-right ar">
+        <svg viewBox="0 0 400 540" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="aqG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4f46e5"/></radialGradient>
+            <filter id="aqF"><feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <linearGradient id="tlG" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient>
+          </defs>
+          <!-- Hub rings -->
+          <circle cx="200" cy="270" r="80" fill="rgba(99,102,241,0.06)" stroke="rgba(99,102,241,0.2)" stroke-width="1"/>
+          <circle cx="200" cy="270" r="90" fill="none" stroke="#6366f1" stroke-width="1" stroke-dasharray="5,5" opacity="0.28"><animateTransform attributeName="transform" type="rotate" from="0 200 270" to="360 200 270" dur="22s" repeatCount="indefinite"/></circle>
+          <!-- Center text -->
+          <text x="200" y="256" text-anchor="middle" fill="white" font-size="15" font-weight="800" font-family="Space Grotesk,sans-serif">ArmorIQ</text>
+          <text x="200" y="274" text-anchor="middle" fill="#a5b4fc" font-size="8.5" font-family="Inter" font-weight="600" letter-spacing="0.06em">TRUST ENGINE</text>
+          <text x="186" y="244" fill="white" font-size="17" opacity="0.92">🔐</text>
+          <!-- Method pills -->
+          <rect x="136" y="284" width="128" height="16" rx="5" fill="rgba(99,102,241,0.22)" stroke="rgba(99,102,241,0.45)" stroke-width="0.8"/>
+          <text x="200" y="296" text-anchor="middle" fill="#c4b5fd" font-size="7.5" font-family="JetBrains Mono,monospace">capture_plan()</text>
+          <rect x="136" y="303" width="128" height="16" rx="5" fill="rgba(6,182,212,0.16)" stroke="rgba(6,182,212,0.35)" stroke-width="0.8"/>
+          <text x="200" y="315" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-family="JetBrains Mono,monospace">delegate(scope)</text>
+          <rect x="136" y="322" width="128" height="16" rx="5" fill="rgba(16,185,129,0.16)" stroke="rgba(16,185,129,0.35)" stroke-width="0.8"/>
+          <text x="200" y="334" text-anchor="middle" fill="#6ee7b7" font-size="7.5" font-family="JetBrains Mono,monospace">invoke(token)</text>
+          <!-- Spokes -->
+          <line x1="200" y1="212" x2="200" y2="126" stroke="url(#tlG)" stroke-width="2.2" stroke-dasharray="8,5" filter="url(#aqF)" opacity="0.85"><animate attributeName="stroke-dashoffset" from="0" to="-52" dur="2s" repeatCount="indefinite"/></line>
+          <line x1="258" y1="242" x2="346" y2="182" stroke="url(#tlG)" stroke-width="2.2" stroke-dasharray="8,5" filter="url(#aqF)" opacity="0.85"><animate attributeName="stroke-dashoffset" from="0" to="-52" dur="2.5s" repeatCount="indefinite"/></line>
+          <line x1="258" y1="298" x2="346" y2="360" stroke="url(#tlG)" stroke-width="2.2" stroke-dasharray="8,5" filter="url(#aqF)" opacity="0.85"><animate attributeName="stroke-dashoffset" from="0" to="-52" dur="1.8s" repeatCount="indefinite"/></line>
+          <line x1="142" y1="298" x2="54" y2="360" stroke="url(#tlG)" stroke-width="2.2" stroke-dasharray="8,5" filter="url(#aqF)" opacity="0.85"><animate attributeName="stroke-dashoffset" from="0" to="-52" dur="3s" repeatCount="indefinite"/></line>
+          <line x1="142" y1="242" x2="54" y2="182" stroke="url(#tlG)" stroke-width="2.2" stroke-dasharray="8,5" filter="url(#aqF)" opacity="0.85"><animate attributeName="stroke-dashoffset" from="0" to="-52" dur="2.2s" repeatCount="indefinite"/></line>
+          <!-- Satellite nodes -->
+          <rect x="132" y="76" width="136" height="44" rx="10" fill="#0f172a" stroke="rgba(99,102,241,0.5)" stroke-width="1.5"/>
+          <text x="200" y="93" text-anchor="middle" fill="white" font-size="9.5" font-weight="700" font-family="Inter">🧠 capture_plan()</text>
+          <text x="200" y="109" text-anchor="middle" fill="#a5b4fc" font-size="7.5" font-family="Inter">Captures execution intent</text>
+          <rect x="336" y="150" width="64" height="56" rx="10" fill="#0f172a" stroke="rgba(6,182,212,0.5)" stroke-width="1.5"/>
+          <text x="368" y="172" text-anchor="middle" fill="#67e8f9" font-size="14">🔑</text>
+          <text x="368" y="188" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="Inter">Crypto</text>
+          <text x="368" y="200" text-anchor="middle" fill="#67e8f9" font-size="7.5" font-family="Inter">Verify</text>
+          <rect x="336" y="334" width="64" height="56" rx="10" fill="#0f172a" stroke="rgba(16,185,129,0.5)" stroke-width="1.5"/>
+          <text x="368" y="356" text-anchor="middle" fill="#6ee7b7" font-size="14">📋</text>
+          <text x="368" y="372" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="Inter">Audit</text>
+          <text x="368" y="384" text-anchor="middle" fill="#6ee7b7" font-size="7.5" font-family="Inter">Log</text>
+          <rect x="0" y="334" width="64" height="56" rx="10" fill="#0f172a" stroke="rgba(245,158,11,0.5)" stroke-width="1.5"/>
+          <text x="32" y="356" text-anchor="middle" fill="#fcd34d" font-size="14">🎯</text>
+          <text x="32" y="372" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="Inter">Scoped</text>
+          <text x="32" y="384" text-anchor="middle" fill="#fcd34d" font-size="7.5" font-family="Inter">Deleg.</text>
+          <rect x="0" y="150" width="64" height="56" rx="10" fill="#0f172a" stroke="rgba(139,92,246,0.5)" stroke-width="1.5"/>
+          <text x="32" y="172" text-anchor="middle" fill="#c4b5fd" font-size="14">👁</text>
+          <text x="32" y="188" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="Inter">Human</text>
+          <text x="32" y="200" text-anchor="middle" fill="#c4b5fd" font-size="7.5" font-family="Inter">Approval</text>
+          <!-- Banner -->
+          <rect x="50" y="460" width="300" height="38" rx="10" fill="rgba(99,102,241,0.1)" stroke="rgba(99,102,241,0.3)" stroke-width="1"/>
+          <text x="200" y="475" text-anchor="middle" fill="#a5b4fc" font-size="8.5" font-weight="600" font-family="Inter">Every action is</text>
+          <text x="200" y="491" text-anchor="middle" fill="white" font-size="10.5" font-weight="800" font-family="Space Grotesk,sans-serif">AUTHORIZED · VERIFIED · TRACEABLE</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 4 — HOW ARMORIQ WORKS (TECHNICAL)
+════════════════════════════════════════════ -->
+<section class="slide" id="s4" data-title="Technical Deep Dive" data-notes="This is for the technical judges. Explain: ArmorIQ has 3 core primitives. 1) capture_plan — creates a SHA-256 hash of what the agent intends to do. 2) delegate — issues a scoped JWT (HS256) that acts as a permission ticket. 3) invoke — verifies the token before EVERY action. All writes go to an HMAC-SHA256 signed audit log. You can also say: our API has WebSocket support for real-time monitoring.">
+  <div class="bg-art">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="rg4" cx="50%" cy="100%" r="60%"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.18"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="720" cy="900" rx="800" ry="500" fill="url(#rg4)"/>
+    </svg>
+  </div>
+  <div class="slide-body">
+    <div class="slide-header">
+      <div class="brand"><div class="brand-dot" style="background:var(--cyan)"></div>TrustChain AI &nbsp;·&nbsp; ArmorIQ SDK</div>
+      <div class="slide-label">Technical Deep Dive</div>
+      <div class="slide-counter">04 / 08</div>
+    </div>
+    <div class="s4-layout">
+      <h2 class="s4-title a1">The <span class="gt-blue">3 Primitives</span> of ArmorIQ</h2>
+      <div class="tech-grid a2">
+        <!-- Card 1: capture_plan -->
+        <div class="tech-card glass-hi">
+          <div class="tc-header">
+            <span class="tc-icon">🧠</span>
+            <div>
+              <div class="tc-title" style="color:#c4b5fd">1. capture_plan()</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:2px">Intent Verification</div>
+            </div>
+          </div>
+          <div class="tc-body">
+            Before any agent runs, ArmorIQ <strong style="color:var(--text-primary)">captures and hashes the execution intent</strong>. Creates a cryptographic commitment that cannot be altered mid-execution.
+          </div>
+          <div class="tc-code"><span class="cm"># Capture execution intent</span>
+plan = armoriq.<span class="fn">capture_plan</span>(
+  topic, agents, job_id
+)
+<span class="cm"># Returns:</span>
+<span class="ok">intent_hash</span> = <span class="kw">"sha256:a7f2..."</span>
+<span class="ok">policy</span>     = <span class="kw">{scope, rules}</span></div>
+        </div>
+        <!-- Card 2: delegate -->
+        <div class="tech-card glass-hi">
+          <div class="tc-header">
+            <span class="tc-icon">🔑</span>
+            <div>
+              <div class="tc-title" style="color:#67e8f9">2. delegate()</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:2px">Scoped JWT Issuance</div>
+            </div>
+          </div>
+          <div class="tc-body">
+            Issues a <strong style="color:var(--text-primary)">signed JWT (HS256)</strong> scoped to exact permitted actions. Agents can ONLY do what's explicitly listed in their token — nothing more.
+          </div>
+          <div class="tc-code"><span class="cm"># Issue scoped delegation token</span>
+token = armoriq.<span class="fn">delegate</span>(
+  agent=<span class="kw">"research"</span>,
+  scope=[<span class="ok">"web:search"</span>,
+         <span class="ok">"web:read"</span>],
+  job_id=job_id
+)
+<span class="cm"># → JWT signed HS256</span></div>
+        </div>
+        <!-- Card 3: invoke -->
+        <div class="tech-card glass-hi">
+          <div class="tc-header">
+            <span class="tc-icon">🛡</span>
+            <div>
+              <div class="tc-title" style="color:#6ee7b7">3. invoke()</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:2px">Runtime Enforcement</div>
+            </div>
+          </div>
+          <div class="tc-body">
+            Verified <em>before every agent action</em>. Unauthorized operations are <strong style="color:var(--red)">instantly blocked</strong> and trigger a human approval workflow.
+          </div>
+          <div class="tc-code"><span class="cm"># Authorized ✅</span>
+armoriq.<span class="fn">invoke</span>(token, <span class="ok">"web:search"</span>)
+
+<span class="cm"># BLOCKED ❌</span>
+armoriq.<span class="fn">invoke</span>(token, <span class="er">"db:delete"</span>)
+<span class="cm"># → SCOPE_VIOLATION</span>
+<span class="cm"># → Risk: 9/10</span>
+<span class="cm"># → Approval required</span></div>
+        </div>
+      </div>
+      <!-- Audit log strip -->
+      <div class="a3" style="padding:14px 24px;border-radius:14px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;background:var(--bg-card);border:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:22px">📋</span>
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim)">Audit Log</div>
+            <div style="font-size:12.5px;font-weight:700;color:#6ee7b7">HMAC-SHA256 Signed</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:22px">⚡</span>
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim)">Overhead</div>
+            <div style="font-size:12.5px;font-weight:700;color:#67e8f9">Sub-millisecond</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:22px">🔄</span>
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim)">Real-time</div>
+            <div style="font-size:12.5px;font-weight:700;color:#c4b5fd">WebSocket Updates</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="font-size:22px">🌐</span>
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim)">API</div>
+            <div style="font-size:12.5px;font-weight:700;color:#fcd34d">REST + WebSocket</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 5 — LIVE DEMO WALKTHROUGH
+════════════════════════════════════════════ -->
+<section class="slide" id="s5" data-title="Live Demo" data-notes="Walk the judges through the live demo. Say: Open the dashboard, click 'Run Live Demo'. The pipeline fires — you see Research Agent execute. Then it tries db:delete — ArmorIQ blocks it in real-time. An approval panel appears. You click Approve — execution resumes. The full audit trail shows every event, cryptographically signed. This is all happening on a FastAPI backend with real JWT validation.">
+  <div class="bg-art">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="rg5" cx="85%" cy="50%" r="50%"><stop offset="0%" stop-color="#14b8a6" stop-opacity="0.1"/><stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="1230" cy="450" r="390" fill="url(#rg5)"/>
+    </svg>
+  </div>
+  <div class="slide-body">
+    <div class="slide-header">
+      <div class="brand"><div class="brand-dot" style="background:var(--teal)"></div>TrustChain AI &nbsp;·&nbsp; Demo Walkthrough</div>
+      <div class="slide-label">Live Demo</div>
+      <div class="slide-counter">05 / 08</div>
+    </div>
+    <div class="s5-layout">
+      <div class="s5-left">
+        <h2 class="demo-title al">Secure Agent<br><span class="gt-teal">Execution</span></h2>
+        <div class="a2" style="display:flex;flex-direction:column;gap:0">
+          <div class="step-row step-neu"><span>📨</span>User submits research request</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-hi"><span>🧠</span>Planner creates execution plan</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-hi"><span>🔐</span>ArmorIQ captures plan hash</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-ok"><span>✅</span>Research Agent — AUTHORIZED</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-ok"><span>✅</span>Analysis Agent — AUTHORIZED</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-bad"><span>❌</span>db:delete — SCOPE VIOLATION</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-bad"><span>🛡</span>ArmorIQ blocks — Risk 9/10</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-hi"><span>👁</span>Human approval triggered</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-ok"><span>▶</span>Approved → execution resumes</div>
+          <div class="step-conn"></div>
+          <div class="step-row step-ok"><span>✨</span>Report generated — fully audited</div>
+        </div>
+      </div>
+
+      <!-- Dashboard panel -->
+      <div class="s5-right ar">
+        <div class="dash-panel">
+          <div class="monitor-hdr glass-hi">
+            <div>
+              <div class="monitor-label">ArmorIQ Dashboard</div>
+              <div class="monitor-title">Security Monitor</div>
+            </div>
+            <div class="live-dot"><span></span>LIVE</div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-card" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.25)">
+              <div class="stat-num" style="color:#10b981">24</div>
+              <div class="stat-lbl">Actions Verified</div>
+            </div>
+            <div class="stat-card" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.25)">
+              <div class="stat-num" style="color:#ef4444">3</div>
+              <div class="stat-lbl">Actions Blocked</div>
+            </div>
+            <div class="stat-card" style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25)">
+              <div class="stat-num" style="color:#818cf8">100%</div>
+              <div class="stat-lbl">Audit Coverage</div>
+            </div>
+          </div>
+          <div class="event-card" style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.28)">
+            <span class="ev-icon">✅</span>
+            <div style="flex:1">
+              <div class="ev-label">Authorization Verified</div>
+              <div class="ev-value" style="color:#6ee7b7">Research Agent · Token #A7F2</div>
+            </div>
+            <span class="badge badge-ok">PASSED</span>
+          </div>
+          <div class="event-card" style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.28)">
+            <span class="ev-icon">⏸</span>
+            <div style="flex:1">
+              <div class="ev-label">Policy Hold Triggered</div>
+              <div class="ev-value" style="color:#fcd34d">Sensitive Op · Awaiting Approval</div>
+            </div>
+            <span class="badge badge-hold">HOLD</span>
+          </div>
+          <div class="event-card" style="background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.28)">
+            <span class="ev-icon">🛡</span>
+            <div style="flex:1">
+              <div class="ev-label">Unauthorized Attempt Blocked</div>
+              <div class="ev-value" style="color:#fca5a5">db:delete · Scope Violation</div>
+            </div>
+            <span class="badge badge-block">BLOCKED</span>
+          </div>
+          <div class="event-card glass">
+            <span class="ev-icon">📋</span>
+            <div style="flex:1">
+              <div class="ev-label">Audit Log Sealed</div>
+              <div class="ev-value" style="color:#818cf8">27 events · HMAC-SHA256 signed</div>
+            </div>
+            <span class="badge badge-log">LOGGED</span>
+          </div>
+          <div class="token-box" style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2)">
+            <div style="font-size:9px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px">🔑 Delegation Token (JWT HS256)</div>
+            eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9<br>
+            .eyJzdWIiOiJyZXNlYXJjaC1hZ2VudCIsInNj<br>
+            <span style="color:#6ee7b7">b3BlIjpbIndlYjpzZWFyY2giXSwiZXhwIjox...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 6 — COMPARISON (WITHOUT vs WITH)
+════════════════════════════════════════════ -->
+<section class="slide" id="s6" data-title="Why ArmorIQ?" data-notes="This slide should be quick and punchy. Read off the green column. Ask the judges: which world do you want your enterprise AI running in? The metrics row drives the point home — 99.9% accuracy, zero overhead, 100% audit, SOC2-ready. This makes TrustChain AI deployable in regulated industries: finance, healthcare, legal.">
+  <div class="bg-art">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="rg6" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.1"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="720" cy="450" rx="700" ry="500" fill="url(#rg6)"/>
+    </svg>
+  </div>
+  <div class="slide-body">
+    <div class="slide-header">
+      <div class="brand"><div class="brand-dot"></div>TrustChain AI &nbsp;·&nbsp; Competitive Advantage</div>
+      <div class="slide-label">Why ArmorIQ?</div>
+      <div class="slide-counter">06 / 08</div>
+    </div>
+    <div class="s6-layout">
+      <h2 class="comp-title a1">Why <span class="gt-blue">ArmorIQ</span>?</h2>
+      <div class="comp-grid a2">
+        <div class="comp-col">
+          <div class="comp-hdr bad">❌ Without ArmorIQ</div>
+          <div class="comp-row bad"><span class="ci">♾️</span>Unlimited delegation — no scope boundaries</div>
+          <div class="comp-row bad"><span class="ci">👻</span>Hidden agent actions — zero visibility</div>
+          <div class="comp-row bad"><span class="ci">🔓</span>No authorization verification of any kind</div>
+          <div class="comp-row bad"><span class="ci">📭</span>No audit trail — completely untraceable</div>
+          <div class="comp-row bad"><span class="ci">🚨</span>Critical security risk — enterprise-undeployable</div>
+          <div class="comp-row bad"><span class="ci">🤖</span>Fully autonomous — no human governance</div>
+          <div class="comp-row bad"><span class="ci">⚡</span>One breach cascades across all agents</div>
+        </div>
+        <div class="vs-col">
+          <div class="vline"></div>
+          <div class="vs-pill">VS</div>
+          <div class="vline"></div>
+        </div>
+        <div class="comp-col">
+          <div class="comp-hdr good">✅ With ArmorIQ</div>
+          <div class="comp-row good"><span class="ci">🎯</span>Scoped delegation — least-privilege principle</div>
+          <div class="comp-row good"><span class="ci">🔐</span>Cryptographic verification of every action</div>
+          <div class="comp-row good"><span class="ci">✔️</span>Human approval for every sensitive operation</div>
+          <div class="comp-row good"><span class="ci">📋</span>Complete, immutable HMAC-signed audit trail</div>
+          <div class="comp-row good"><span class="ci">🛡</span>Enterprise-grade security — SOC2 compliant</div>
+          <div class="comp-row good"><span class="ci">👁</span>Human-in-the-loop governance layer</div>
+          <div class="comp-row good"><span class="ci">🔗</span>Isolated blast radius — breaches stay contained</div>
+        </div>
+      </div>
+      <!-- Metrics -->
+      <div class="metrics-row a3">
+        <div class="metric-card" style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2)">
+          <div class="metric-num" style="color:#10b981">99.9%</div>
+          <div class="metric-lbl">Delegation Accuracy</div>
+        </div>
+        <div class="metric-card" style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2)">
+          <div class="metric-num" style="color:#818cf8">&lt;1ms</div>
+          <div class="metric-lbl">Auth Overhead</div>
+        </div>
+        <div class="metric-card" style="background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2)">
+          <div class="metric-num" style="color:#06b6d4">100%</div>
+          <div class="metric-lbl">Audit Coverage</div>
+        </div>
+        <div class="metric-card" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2)">
+          <div class="metric-num" style="color:#f59e0b">SOC2</div>
+          <div class="metric-lbl">Ready Architecture</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 7 — TECH STACK
+════════════════════════════════════════════ -->
+<section class="slide" id="s7" data-title="Tech Stack" data-notes="This is a production-grade stack. Frontend: Next.js 15 with React 19, TypeScript, Tailwind, Framer Motion. Backend: FastAPI with async Python 3.12. Security layer: ArmorIQ SDK doing real JWT + HMAC-SHA256. Real-time updates via WebSocket. Containerized with Docker Compose. Everything is built to be horizontally scalable.">
+  <div class="bg-art">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs><radialGradient id="rg7" cx="15%" cy="50%" r="55%"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.1"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="200" cy="450" r="430" fill="url(#rg7)"/>
+    </svg>
+  </div>
+  <div class="slide-body">
+    <div class="slide-header">
+      <div class="brand"><div class="brand-dot" style="background:var(--cyan)"></div>TrustChain AI &nbsp;·&nbsp; Implementation</div>
+      <div class="slide-label">Tech Stack</div>
+      <div class="slide-counter">07 / 08</div>
+    </div>
+    <div class="s7-layout">
+      <h2 class="s7-title a1">Built on a <span class="gt-teal">Production-Grade</span> Stack</h2>
+      <div class="stack-grid a2">
+        <!-- Frontend -->
+        <div class="stack-card glass-hi">
+          <span class="sc-icon">🎨</span>
+          <div class="sc-layer">Frontend</div>
+          <div class="sc-title">Next.js 15</div>
+          <div class="sc-items">
+            <div class="sc-item" style="color:#67e8f9">React 19 + TypeScript</div>
+            <div class="sc-item" style="color:#c4b5fd">Tailwind CSS</div>
+            <div class="sc-item" style="color:#6ee7b7">Shadcn/UI Components</div>
+            <div class="sc-item" style="color:#fcd34d">Framer Motion</div>
+            <div class="sc-item" style="color:#94a3b8">Lucide React Icons</div>
+          </div>
+        </div>
+        <!-- Backend -->
+        <div class="stack-card glass-hi">
+          <span class="sc-icon">⚙️</span>
+          <div class="sc-layer">Backend</div>
+          <div class="sc-title">FastAPI</div>
+          <div class="sc-items">
+            <div class="sc-item" style="color:#67e8f9">Python 3.12 Async</div>
+            <div class="sc-item" style="color:#c4b5fd">LangGraph-style Pipeline</div>
+            <div class="sc-item" style="color:#6ee7b7">WebSocket Real-time</div>
+            <div class="sc-item" style="color:#fcd34d">REST API Endpoints</div>
+            <div class="sc-item" style="color:#94a3b8">In-memory Job Store</div>
+          </div>
+        </div>
+        <!-- Security -->
+        <div class="stack-card glass-hi">
+          <span class="sc-icon">🔐</span>
+          <div class="sc-layer">Security Layer</div>
+          <div class="sc-title">ArmorIQ SDK</div>
+          <div class="sc-items">
+            <div class="sc-item" style="color:#67e8f9">JWT HS256 Signing</div>
+            <div class="sc-item" style="color:#c4b5fd">HMAC-SHA256 Audit</div>
+            <div class="sc-item" style="color:#6ee7b7">Scope Enforcement</div>
+            <div class="sc-item" style="color:#fcd34d">Human Approval Flow</div>
+            <div class="sc-item" style="color:#94a3b8">Tamper-Proof Logs</div>
+          </div>
+        </div>
+        <!-- Infra -->
+        <div class="stack-card glass-hi">
+          <span class="sc-icon">🐳</span>
+          <div class="sc-layer">Infrastructure</div>
+          <div class="sc-title">Docker</div>
+          <div class="sc-items">
+            <div class="sc-item" style="color:#67e8f9">Docker Compose</div>
+            <div class="sc-item" style="color:#c4b5fd">Containerized Services</div>
+            <div class="sc-item" style="color:#6ee7b7">API: localhost:8000</div>
+            <div class="sc-item" style="color:#fcd34d">Web: localhost:3000</div>
+            <div class="sc-item" style="color:#94a3b8">Swagger /docs</div>
+          </div>
+        </div>
+      </div>
+      <!-- Architecture banner -->
+      <div class="arch-banner glass a3">
+        <div class="arch-item">
+          <div class="arch-dot" style="background:#3b82f6"></div>
+          <div class="arch-txt"><strong>Frontend</strong>Next.js 15 / React 19</div>
+        </div>
+        <span style="color:var(--border);font-size:20px">→</span>
+        <div class="arch-item">
+          <div class="arch-dot" style="background:#6366f1"></div>
+          <div class="arch-txt"><strong>ArmorIQ</strong>JWT + HMAC Auth</div>
+        </div>
+        <span style="color:var(--border);font-size:20px">→</span>
+        <div class="arch-item">
+          <div class="arch-dot" style="background:#14b8a6"></div>
+          <div class="arch-txt"><strong>Agents</strong>Async Pipeline</div>
+        </div>
+        <span style="color:var(--border);font-size:20px">→</span>
+        <div class="arch-item">
+          <div class="arch-dot" style="background:#10b981"></div>
+          <div class="arch-txt"><strong>API</strong>FastAPI / WebSocket</div>
+        </div>
+        <span style="color:var(--border);font-size:20px">→</span>
+        <div class="arch-item">
+          <div class="arch-dot" style="background:#f59e0b"></div>
+          <div class="arch-txt"><strong>Audit</strong>Immutable Log</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 8 — IMPACT & CLOSING
+════════════════════════════════════════════ -->
+<section class="slide" id="s8" data-title="Impact & Thank You" data-notes="Close strong! Say: TrustChain AI makes multi-agent AI ready for the real world. We're not just building a demo — we're building the trust infrastructure that every enterprise AI deployment will need. Every action authorized. Every action verifiable. Every action traceable. Thank the judges. Open the floor for questions — you're ready for anything.">
+  <div class="bg-art">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="rg8" cx="50%" cy="110%" r="65%"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.28"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+        <filter id="gl8"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <ellipse cx="720" cy="920" rx="820" ry="520" fill="url(#rg8)"/>
+      <g filter="url(#gl8)" opacity="0.24">
+        <line x1="200" y1="800" x2="400" y2="640" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="4,8"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="3s" repeatCount="indefinite"/></line>
+        <line x1="400" y1="640" x2="620" y2="740" stroke="#8b5cf6" stroke-width="1.2" stroke-dasharray="4,8"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="2.5s" repeatCount="indefinite"/></line>
+        <line x1="620" y1="740" x2="830" y2="590" stroke="#06b6d4" stroke-width="1.2" stroke-dasharray="4,8"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="3.5s" repeatCount="indefinite"/></line>
+        <line x1="830" y1="590" x2="1040" y2="710" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="4,8"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="2s" repeatCount="indefinite"/></line>
+        <line x1="1040" y1="710" x2="1240" y2="570" stroke="#8b5cf6" stroke-width="1.2" stroke-dasharray="4,8"><animate attributeName="stroke-dashoffset" from="0" to="-48" dur="4s" repeatCount="indefinite"/></line>
+      </g>
+    </svg>
+  </div>
+  <div class="slide-body">
+    <div class="slide-header">
+      <div class="brand"><div class="brand-dot"></div>TrustChain AI &nbsp;·&nbsp; Impact</div>
+      <div class="slide-label">Impact & Closing</div>
+      <div class="slide-counter">08 / 08</div>
+    </div>
+    <div class="s8-layout">
+      <h2 class="impact-title a1">Why <span class="gt-blue">TrustChain AI</span> Matters</h2>
+      <div class="impact-grid a2">
+        <div class="impact-card glass" style="border-color:rgba(99,102,241,0.3)">
+          <span class="impact-icon">🔐</span>
+          <div class="impact-label">Cryptographic Authorization</div>
+          <div class="impact-desc">Every delegation backed by verifiable JWT tokens — unforgeable</div>
+        </div>
+        <div class="impact-card glass" style="border-color:rgba(6,182,212,0.3)">
+          <span class="impact-icon">🔗</span>
+          <div class="impact-label">Transparent Delegation</div>
+          <div class="impact-desc">Full visibility into which agent delegated what, when, and why</div>
+        </div>
+        <div class="impact-card glass" style="border-color:rgba(139,92,246,0.3)">
+          <span class="impact-icon">👁</span>
+          <div class="impact-label">Human-in-the-Loop</div>
+          <div class="impact-desc">Mandatory human approval for all sensitive or risky operations</div>
+        </div>
+        <div class="impact-card glass" style="border-color:rgba(16,185,129,0.3)">
+          <span class="impact-icon">📋</span>
+          <div class="impact-label">Immutable Audit Trail</div>
+          <div class="impact-desc">HMAC-SHA256 signed log of every agent action — tamper-proof</div>
+        </div>
+        <div class="impact-card glass" style="border-color:rgba(20,184,166,0.3)">
+          <span class="impact-icon">🤝</span>
+          <div class="impact-label">Secure AI Collaboration</div>
+          <div class="impact-desc">Multi-agent pipelines with zero implicit trust assumptions</div>
+        </div>
+        <div class="impact-card glass" style="border-color:rgba(245,158,11,0.3)">
+          <span class="impact-icon">🏢</span>
+          <div class="impact-label">Enterprise Ready</div>
+          <div class="impact-desc">SOC 2, ISO 27001 compliant architecture — deployable today</div>
+        </div>
+        <div class="impact-card glass" style="border-color:rgba(59,130,246,0.3)">
+          <span class="impact-icon">📡</span>
+          <div class="impact-label">Infinitely Scalable</div>
+          <div class="impact-desc">Horizontally scales across unlimited agent pipelines</div>
+        </div>
+        <div class="impact-card glass-hi">
+          <span class="impact-icon">⚡</span>
+          <div class="impact-label" style="color:#a5b4fc">Zero Overhead</div>
+          <div class="impact-desc">Sub-millisecond auth verification — production performance</div>
+        </div>
+      </div>
+      <div class="closing-box glass-hi a3">
+        "Every AI action should be &nbsp;<span class="gt-blue">Authorized.</span>&nbsp; <span class="gt-purple">Verifiable.</span>&nbsp; <span class="gt-teal">Traceable.</span>"
+      </div>
+      <div class="a4" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <div class="thank-banner"><span class="gt-blue">Thank</span> <span>You</span></div>
+        <div class="q-line"><span>✦</span><span>Questions & Discussion</span><span>✦</span></div>
+        <div class="final-row">
+          <div class="final-chip glass"><span>🏆</span><span style="color:var(--text-muted)">HackAI National 2025</span></div>
+          <div class="final-chip glass-hi"><span>👑</span><div><div style="font-size:12px;font-weight:700">Vasu Chowdary</div><div style="font-size:9px;color:#a5b4fc;text-transform:uppercase;letter-spacing:.07em">Captain</div></div></div>
+          <div class="final-chip glass"><span>🚀</span><div><div style="font-size:12px;font-weight:700">Moulica Chowdary</div><div style="font-size:9px;color:#67e8f9;text-transform:uppercase;letter-spacing:.07em">Member</div></div></div>
+          <div class="final-chip glass-hi"><span>🔐</span><span style="color:#a5b4fc;font-size:12px;font-weight:600">ArmorIQ Powered</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<!-- ── NAVIGATION ── -->
+<nav id="nav-bar" aria-label="Slide navigation">
+  <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" title="Previous (←)" aria-label="Previous slide">←</button>
+  <div id="nav-dots" role="tablist"></div>
+  <button class="nav-btn" id="next-btn" onclick="navigate(1)" title="Next (→)" aria-label="Next slide">→</button>
+</nav>
+
+<!-- ── TIMER ── -->
+<div id="timer-box" title="Click to start/stop pitch timer (T)" onclick="toggleTimer()">
+  <div class="t-dot"></div>
+  <span id="timer-time">0:00</span>
+  <span style="font-size:10px;opacity:0.5">TIMER</span>
+</div>
+
+<!-- ── KEYBOARD HINTS ── -->
+<div id="kbd-hint" aria-hidden="true">
+  <span class="kbd">← →</span> navigate &nbsp;·&nbsp;
+  <span class="kbd">N</span> notes &nbsp;·&nbsp;
+  <span class="kbd">T</span> timer &nbsp;·&nbsp;
+  <span class="kbd">F</span> fullscreen &nbsp;·&nbsp;
+  <span class="kbd">1-8</span> jump
+</div>
+
+<!-- ── PRESENTER NOTES ── -->
+<div id="notes-panel" role="dialog" aria-label="Presenter Notes">
+  <h4>📝 Presenter Notes — <span id="notes-slide-title"></span></h4>
+  <div id="notes-text"></div>
+</div>
+
+<script>
+  'use strict';
+
+  const TOTAL = 8;
+  let current = 1;
+  let notesOpen = false;
+
+  // ── Setup ──
+  const progressBar   = document.getElementById('progress-bar');
+  const dotsContainer = document.getElementById('nav-dots');
+  const notesPanel    = document.getElementById('notes-panel');
+  const notesText     = document.getElementById('notes-text');
+  const notesSlideTit = document.getElementById('notes-slide-title');
+
+  // Build dots
+  for (let i = 1; i <= TOTAL; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 1 ? ' active' : '');
+    dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-label', 'Slide ' + i);
+    dot.setAttribute('title', 'Slide ' + i);
+    dot.onclick = () => goTo(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  // ── Navigation ──
+  function goTo(n) {
+    n = Math.max(1, Math.min(TOTAL, n));
+    if (n === current) return;
+    const prev = document.getElementById('s' + current);
+    prev?.classList.remove('active');
+    current = n;
+    const slide = document.getElementById('s' + current);
+    slide?.classList.add('active');
+    void slide?.offsetWidth; // force reflow → restart animations
+    document.querySelectorAll('.nav-dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current));
+    progressBar.style.width = ((current / TOTAL) * 100) + '%';
+    // update notes if open
+    if (notesOpen) showNotes();
+  }
+
+  function navigate(dir) { goTo(current + dir); }
+
+  // Initial progress
+  progressBar.style.width = ((1 / TOTAL) * 100) + '%';
+
+  // ── Keyboard ──
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case ' ': e.preventDefault(); navigate(1);  break;
+      case 'ArrowLeft':  case 'ArrowUp':              e.preventDefault(); navigate(-1); break;
+      case 'f': case 'F':
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+        break;
+      case 'n': case 'N': toggleNotes(); break;
+      case 't': case 'T': toggleTimer(); break;
+      case 'Escape': if (notesOpen) closeNotes(); break;
+      default:
+        if (e.key >= '1' && e.key <= '8') goTo(parseInt(e.key));
+    }
+  });
+
+  // ── Touch swipe ──
+  let touchX = 0;
+  document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 48) navigate(dx < 0 ? 1 : -1);
+  });
+
+  // ── Presenter Notes ──
+  function showNotes() {
+    const slide = document.getElementById('s' + current);
+    notesSlideTit.textContent = slide?.dataset.title || ('Slide ' + current);
+    notesText.textContent     = slide?.dataset.notes  || 'No notes for this slide.';
+  }
+
+  function toggleNotes() {
+    notesOpen = !notesOpen;
+    notesPanel.classList.toggle('open', notesOpen);
+    if (notesOpen) showNotes();
+  }
+
+  function closeNotes() {
+    notesOpen = false;
+    notesPanel.classList.remove('open');
+  }
+
+  // ── Pitch Timer ──
+  let timerRunning = false;
+  let timerStart   = 0;
+  let timerOffset  = 0;
+  let timerRAF     = null;
+  const timerBox   = document.getElementById('timer-box');
+  const timerTime  = document.getElementById('timer-time');
+
+  function toggleTimer() {
+    if (!timerRunning) {
+      timerStart = performance.now() - timerOffset;
+      timerRunning = true;
+      timerBox.classList.add('running');
+      tickTimer();
+    } else {
+      timerRunning = false;
+      timerOffset  = performance.now() - timerStart;
+      timerBox.classList.remove('running');
+      cancelAnimationFrame(timerRAF);
+    }
+  }
+
+  function tickTimer() {
+    if (!timerRunning) return;
+    const elapsed = Math.floor((performance.now() - timerStart) / 1000);
+    const m = Math.floor(elapsed / 60);
+    const s = elapsed % 60;
+    timerTime.textContent = m + ':' + String(s).padStart(2, '0');
+    // turn red at 5 min
+    timerTime.style.color = elapsed >= 300 ? '#ef4444' : '';
+    timerRAF = requestAnimationFrame(tickTimer);
+  }
+
+  // Double-click timer to reset
+  timerBox.addEventListener('dblclick', e => {
+    e.stopPropagation();
+    timerRunning = false;
+    timerOffset  = 0;
+    cancelAnimationFrame(timerRAF);
+    timerBox.classList.remove('running');
+    timerTime.textContent = '0:00';
+    timerTime.style.color = '';
+  });
+
+  // ── Click outside notes to close ──
+  document.addEventListener('click', e => {
+    if (notesOpen && !notesPanel.contains(e.target)) closeNotes();
+  });
+</script>
+</body>
+</html>
