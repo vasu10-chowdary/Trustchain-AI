@@ -1,6 +1,36 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+
+const playThreatAlert = () => {
+  try {
+    const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+    if (AudioContext) {
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(150, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.5);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.5);
+    }
+    
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance("Warning. Unauthorized action blocked by Armor I Q.");
+      utterance.pitch = 0.8;
+      utterance.rate = 1.1;
+      utterance.volume = 0.8;
+      window.speechSynthesis.speak(utterance);
+    }
+  } catch (e) {
+    console.error("Audio failed", e);
+  }
+};
 import Topbar from '@/components/layout/Topbar';
 import { api, createWebSocket } from '@/lib/api';
 import type { Job, Agent, ApprovalRequest, WSMessage, TimelineEvent } from '@/lib/types';
@@ -33,6 +63,8 @@ export default function AgentsPage() {
   const [isApproving, setIsApproving] = useState(false);
   const [isRejecting, setIsRejecting] = useState(false);
   const [timelineEvents, setTimelineEvents] = useState<TimelineEvent[]>([]);
+  const [terminalLogs, setTerminalLogs] = useState<string[]>([]);
+  const [terminalVisible, setTerminalVisible] = useState(false);
   const [activeTab, setActiveTab] = useState<'graph' | 'timeline' | 'thinking' | 'output'>('graph');
   const [activeAgent, setActiveAgent] = useState<string | undefined>(undefined);
   // Replay state
@@ -40,6 +72,7 @@ export default function AgentsPage() {
   const [replayStep, setReplayStep] = useState(0);
   const [replayEvents, setReplayEvents] = useState<TimelineEvent[]>([]);
   const [replayPlaying, setReplayPlaying] = useState(false);
+  const [threatAlert, setThreatAlert] = useState(false);
   const replayIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -88,8 +121,13 @@ export default function AgentsPage() {
       const ws = createWebSocket(created.id);
       wsRef.current = ws;
 
-      ws.onmessage = (e) => {
+      ws.onmessage = async (e) => {
         try {
+          // Format raw message for terminal
+          const rawString = typeof e.data === 'string' ? e.data : JSON.stringify(e.data);
+          const formattedLog = `[${new Date().toISOString()}] RECV <<< ${rawString}`;
+          setTerminalLogs(prev => [...prev, formattedLog].slice(-100)); // keep last 100
+
           const msg: WSMessage = JSON.parse(e.data);
 
           if (msg.type === 'agent_update') {
@@ -127,22 +165,27 @@ export default function AgentsPage() {
           }
 
           if (msg.type === 'approval_required') {
-            const raw = msg.data as Record<string, unknown>;
-            const approvalReq = {
-              ...raw,
-              id: (raw.approval_id || raw.id) as string,
-              current_scope: AGENT_ORDER,
-              risk_level: 'critical' as const,
-            } as unknown as ApprovalRequest;
-            setApproval(approvalReq);
+            const d = msg.data as Record<string, unknown>;
+            setApproval({
+              id: d.approval_id as string,
+              agent: d.agent as string,
+              action: d.action as string,
+              reason: d.reason as string,
+              policy: d.policy as string,
+              risk_score: d.risk_score as number,
+              current_scope: ['web:search', 'web:read', 'file:read'],
+            });
+            playThreatAlert();
+            // 🔴 Threat intercept flash
+            setThreatAlert(true);
+            setTimeout(() => setThreatAlert(false), 2000);
             addTimelineEvent({
-              type: 'action_blocked', agent: raw.agent as string,
-              action: raw.action as string,
+              type: 'action_blocked',
+              agent: d.agent as string,
               timestamp: new Date().toISOString(),
-              message: 'Unauthorized action BLOCKED by ArmorIQ',
-              detail: `${raw.action} — SCOPE_VIOLATION | Risk: ${raw.risk_score}/10`,
-              status: 'blocked',
-              risk_score: raw.risk_score as number,
+              message: `ArmorIQ BLOCKED: ${d.action}`,
+              detail: d.reason as string,
+              status: 'error',
             });
             addTimelineEvent({
               type: 'approval_requested',
@@ -164,13 +207,22 @@ export default function AgentsPage() {
               detail: 'All actions audited and cryptographically signed',
               status: 'success',
             });
-            toast({ type: 'approved', title: 'Pipeline Complete!', message: 'View audit logs for the full cryptographic trace' });
+            toast({ type: 'approved', title: 'Pipeline Complete!', message: 'Research report is ready — view it now!' });
             setIsReplaying(true);
+            setActiveTab('output');
+            // Refresh job to get the result
+            try {
+              const freshJob = await api.getJob(created.id);
+              setJob(freshJob);
+            } catch {}
           }
 
           if (msg.type === 'job_update') {
             const d = msg.data as Record<string, unknown>;
-            if (d.status === 'completed') setRunning(false);
+            if (d.status === 'completed') {
+              setRunning(false);
+              setActiveTab('output');
+            }
           }
         } catch {}
       };
@@ -186,7 +238,10 @@ export default function AgentsPage() {
           if (j.status === 'completed' || j.status === 'failed') {
             clearInterval(pollRef.current!);
             setRunning(false);
-            if (j.status === 'completed') setIsReplaying(true);
+            if (j.status === 'completed') {
+              setIsReplaying(true);
+              setActiveTab('output');
+            }
           }
         } catch {}
       }, 2000);
@@ -252,7 +307,7 @@ export default function AgentsPage() {
         clearInterval(replayIntervalRef.current!);
         setReplayPlaying(false);
       }
-    }, 600);
+    }, 200);
   }, [timelineEvents]);
 
   const pauseReplay = () => {
@@ -272,6 +327,7 @@ export default function AgentsPage() {
   const totalReplaySteps = (timelineEvents.length > 0 ? timelineEvents : DEMO_TIMELINE_EVENTS).length;
 
   return (
+    <>
     <div className="flex flex-col flex-1 min-h-0">
       <Topbar
         title="Live Agent Pipeline"
@@ -302,11 +358,44 @@ export default function AgentsPage() {
               {running ? 'Pipeline Running...' : '▶ Run Live Demo'}
             </button>
             {job && (
-              <Link href="/dashboard/audit" className="btn-secondary flex-shrink-0 text-xs">
-                <Shield className="w-3.5 h-3.5" /> Audit Logs
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link href="/dashboard/audit" className="btn-secondary flex-shrink-0 text-xs">
+                  <Shield className="w-3.5 h-3.5" /> Audit Logs
+                </Link>
+                <button
+                  onClick={() => setTerminalVisible(!terminalVisible)}
+                  className={`flex-shrink-0 text-xs px-3 py-2 rounded-xl border transition ${
+                    terminalVisible
+                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                      : 'bg-white/[0.04] border-white/10 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Activity className="w-3.5 h-3.5 inline-block mr-1" />
+                  Console
+                </button>
+              </div>
             )}
           </div>
+          {/* One-click demo topics */}
+          {!running && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <span className="text-[10px] text-slate-600 uppercase tracking-wider self-center">Quick topics:</span>
+              {[
+                'AI Safety in Autonomous Systems',
+                'Quantum Computing Breakthroughs 2025',
+                'Climate Tech & Carbon Capture',
+                'Blockchain in Healthcare',
+              ].map(t => (
+                <button
+                  key={t}
+                  onClick={() => setTopic(t)}
+                  className="px-2.5 py-1 rounded-lg text-[10px] text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 hover:bg-indigo-500/20 transition"
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
           {running && (
             <div className="mt-3 flex items-center gap-2 text-xs text-blue-400">
               <div className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
@@ -314,6 +403,33 @@ export default function AgentsPage() {
             </div>
           )}
         </div>
+
+        {/* ── Threat Intercept Flash ── */}
+        <AnimatePresence>
+          {threatAlert && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 pointer-events-none z-50"
+              style={{ background: 'radial-gradient(ellipse at center, rgba(239,68,68,0.18) 0%, transparent 70%)' }}
+            />
+          )}
+        </AnimatePresence>
+        <AnimatePresence>
+          {threatAlert && (
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-2xl border border-red-500/60 shadow-2xl shadow-red-500/30"
+              style={{ background: 'rgba(20,5,5,0.97)' }}
+            >
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+              <span className="text-red-400 font-bold text-sm">🛡 ArmorIQ INTERCEPTED — Unauthorized action blocked!</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* ── Approval Dialog ── */}
         <AnimatePresence>
@@ -350,72 +466,52 @@ export default function AgentsPage() {
           {/* ── Left: Delegation Graph + Tabs ── */}
           <div className="xl:col-span-2 space-y-4">
 
-            {/* Tab switcher */}
-            <div className="glass-card border border-white/[0.08] p-1 flex gap-1">
-              {[
-                { id: 'graph', icon: <GitBranch className="w-3.5 h-3.5" />, label: 'Delegation Graph' },
-                { id: 'timeline', icon: <Activity className="w-3.5 h-3.5" />, label: 'Timeline' },
-                { id: 'thinking', icon: <Bot className="w-3.5 h-3.5" />, label: 'Agent Thinking' },
-                { id: 'output', icon: <RefreshCw className="w-3.5 h-3.5" />, label: 'Research Output' },
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition ${
-                    activeTab === tab.id
-                      ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'
-                      : 'text-slate-500 hover:text-white'
-                  }`}
-                >
-                  {tab.icon}
-                  <span className="hidden sm:inline">{tab.label}</span>
-                </button>
-              ))}
-            </div>
+            {/* ── All Views Stacked for Hackathon Demo ── */}
+            <div className="space-y-6">
+              <div className="glass-card border border-white/[0.08] p-5">
+                <div className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
+                  <GitBranch className="w-4 h-4" /> Live Delegation Graph
+                </div>
+                <DelegationGraph
+                  job={job}
+                  onNodeClick={name => setActiveAgent(name)}
+                />
+              </div>
 
-            {/* Tab content */}
-            <div className="glass-card border border-white/[0.08] p-5">
-              <AnimatePresence mode="wait">
-                {activeTab === 'graph' && (
-                  <motion.div key="graph" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    <DelegationGraph
-                      job={job}
-                      onNodeClick={name => setActiveAgent(name)}
-                    />
-                    <p className="text-[10px] text-slate-600 mt-2 text-center">
-                      Click any node to inspect agent details · Animated edges show live delegation flow
-                    </p>
-                  </motion.div>
+              <div className="glass-card border border-white/[0.08] p-5">
+                <div className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
+                  <Bot className="w-4 h-4" /> Agent Thinking
+                </div>
+                <ThinkingPanel
+                  agents={agents.length > 0 ? agents.map(a => ({ name: a.name, status: a.status })) :
+                    AGENT_ORDER.map(n => ({ name: n, status: 'idle' as const }))}
+                  activeAgent={activeAgent}
+                />
+              </div>
+
+              <div className="glass-card border border-white/[0.08] p-5">
+                <div className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
+                  <Activity className="w-4 h-4" /> Execution Timeline
+                </div>
+                <ExecutionTimeline events={displayTimeline} />
+              </div>
+
+              <div className="glass-card border border-white/[0.08] p-5">
+                <div className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider flex items-center gap-2">
+                  <RefreshCw className="w-4 h-4" /> Final Research Output
+                </div>
+                {job?.status === 'completed' || isReplaying ? (
+                  <ResearchOutput
+                    result={job?.result}
+                    topic={topic}
+                    securityScore={job?.security_score ?? 96}
+                  />
+                ) : (
+                  <div className="text-center py-12 text-slate-700 text-sm">
+                    Research output will appear here once the pipeline completes
+                  </div>
                 )}
-                {activeTab === 'timeline' && (
-                  <motion.div key="timeline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    <ExecutionTimeline events={displayTimeline} />
-                  </motion.div>
-                )}
-                {activeTab === 'thinking' && (
-                  <motion.div key="thinking" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    <ThinkingPanel
-                      agents={agents.length > 0 ? agents.map(a => ({ name: a.name, status: a.status })) :
-                        AGENT_ORDER.map(n => ({ name: n, status: 'idle' as const }))}
-                      activeAgent={activeAgent}
-                    />
-                  </motion.div>
-                )}
-                {activeTab === 'output' && (
-                  <motion.div key="output" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    {job?.status === 'completed' || isReplaying ? (
-                      <ResearchOutput
-                        topic={topic}
-                        securityScore={job?.security_score ?? 96}
-                      />
-                    ) : (
-                      <div className="text-center py-12 text-slate-700 text-sm">
-                        Research output will appear here once the pipeline completes
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              </div>
             </div>
 
             {/* Replay Controls */}
@@ -515,6 +611,39 @@ export default function AgentsPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Hacker Terminal Drawer ── */}
+      <AnimatePresence>
+        {terminalVisible && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 250, opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="border-t border-emerald-500/30 bg-black overflow-hidden flex flex-col"
+          >
+            <div className="flex items-center justify-between px-4 py-2 border-b border-emerald-500/20 bg-emerald-950/20">
+              <div className="flex items-center gap-2">
+                <Activity className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="text-[11px] font-mono font-bold text-emerald-400 tracking-wider">SECURE_WS_SOCKET // RAW STREAM</span>
+              </div>
+              <button onClick={() => setTerminalVisible(false)} className="text-emerald-500 hover:text-emerald-300 text-xs">✕</button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 font-mono text-[10px] text-emerald-500/80 leading-relaxed flex flex-col-reverse">
+              <div className="space-y-1">
+                {terminalLogs.length === 0 ? (
+                  <div className="text-emerald-500/50">Connecting to TrustChain AI secure orchestrator... Waiting for websocket messages.</div>
+                ) : (
+                  terminalLogs.map((log, i) => (
+                    <div key={i} className="break-all whitespace-pre-wrap">{log}</div>
+                  ))
+                )}
+                <div className="animate-pulse inline-block w-2 h-3 bg-emerald-500 mt-1" />
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
+    </>
   );
 }

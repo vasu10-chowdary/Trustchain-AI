@@ -1,0 +1,11 @@
+[build]
+  base = "trustchain-ai/web"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NEXT_PUBLIC_API_URL = "http://localhost:8000"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

@@ -2,13 +2,16 @@
 import { useState, useEffect } from 'react';
 import Topbar from '@/components/layout/Topbar';
 import StatsCard from '@/components/dashboard/StatsCard';
+import ThreatLevelMeter from '@/components/dashboard/ThreatLevelMeter';
+import GlobalThreatMap from '@/components/dashboard/GlobalThreatMap';
+import SecurityTickerBanner from '@/components/dashboard/SecurityTickerBanner';
 import {
   Bot, CheckCircle2, ShieldX, Clock, GitBranch, Shield,
   Plus, Play, Loader2, ChevronRight, AlertTriangle, TrendingUp, Zap, Activity
 } from 'lucide-react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
-import type { DashboardStats, Job } from '@/lib/types';
+import type { DashboardStats, Job, AuditLog } from '@/lib/types';
 import { DEMO_STATS } from '@/lib/demo-data';
 import { motion } from 'framer-motion';
 
@@ -54,6 +57,7 @@ export default function DashboardPage() {
   const [creating, setCreating] = useState(false);
   const [topic, setTopic] = useState('');
   const [showCreate, setShowCreate] = useState(false);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
 
   useEffect(() => {
     const load = async () => {
@@ -67,9 +71,17 @@ export default function DashboardPage() {
         setLoading(false);
       }
     };
+    const loadAudit = async () => {
+      try {
+        const res = await api.getAuditLogs({ limit: 8 });
+        setAuditLogs(res.logs ?? []);
+      } catch {}
+    };
     load();
+    loadAudit();
     const interval = setInterval(load, 5000);
-    return () => clearInterval(interval);
+    const auditInterval = setInterval(loadAudit, 3000);
+    return () => { clearInterval(interval); clearInterval(auditInterval); };
   }, []);
 
   const handleCreate = async () => {
@@ -96,6 +108,10 @@ export default function DashboardPage() {
         title="Security Dashboard"
         subtitle="TrustChain AI · Secure Multi-Agent Research Pipeline · ArmorIQ Enforced"
       />
+
+      {/* ── Scrolling security ticker ── */}
+      <SecurityTickerBanner />
+
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
 
         {/* Stats Grid */}
@@ -204,6 +220,17 @@ export default function DashboardPage() {
           </motion.div>
         )}
 
+        {/* ── Threat Level Meter + Global Threat Map ── */}
+        <div className="grid xl:grid-cols-3 gap-5">
+          <ThreatLevelMeter
+            blockedActions={stats.blocked_actions}
+            securityScore={stats.security_score}
+          />
+          <div className="xl:col-span-2">
+            <GlobalThreatMap />
+          </div>
+        </div>
+
         <div className="grid xl:grid-cols-3 gap-6">
           {/* Jobs table */}
           <div className="xl:col-span-2 glass-card border border-white/[0.08]">
@@ -289,7 +316,7 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {/* ArmorIQ activity feed */}
+          {/* ArmorIQ activity feed — LIVE */}
           <div className="glass-card border border-white/[0.08] p-5">
             <div className="flex items-center gap-2 mb-4">
               <Shield className="w-4 h-4 text-indigo-400" />
@@ -299,29 +326,49 @@ export default function DashboardPage() {
               </span>
             </div>
             <div className="space-y-1.5">
-              {[
-                { time: '2s ago', agent: 'research', action: 'web:search', status: 'success', msg: 'Token #A7F2 verified · AUTHORIZED' },
-                { time: '5s ago', agent: 'research', action: 'db:delete', status: 'blocked', msg: 'SCOPE_VIOLATION — blocked by ArmorIQ' },
-                { time: '8s ago', agent: 'planner', action: 'delegate → research', status: 'success', msg: 'JWT issued, scope: [web:search, web:read]' },
-                { time: '12s ago', agent: 'planner', action: 'capture_plan', status: 'success', msg: 'SHA-256 intent hash captured' },
-                { time: '15s ago', agent: 'admin', action: 'approve → db:delete', status: 'success', msg: 'Override granted by admin@trustchain.ai' },
-              ].map((e, i) => (
+              {auditLogs.length > 0 ? auditLogs.slice(0, 8).map((log, i) => (
                 <motion.div
-                  key={i}
+                  key={log.id ?? i}
                   initial={{ opacity: 0, x: 8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.07 }}
+                  transition={{ delay: i * 0.04 }}
                   className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-white/[0.03] transition"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${e.status === 'blocked' ? 'bg-red-400' : 'bg-emerald-400'}`} />
-                  <span className="text-xs text-slate-600 w-12 flex-shrink-0">{e.time}</span>
-                  <span className="text-xs font-medium text-slate-300 w-16 flex-shrink-0">{e.agent}</span>
-                  <span className="font-mono-code text-[10px] text-indigo-300 flex-shrink-0 truncate max-w-[80px]">{e.action}</span>
-                  <span className={`text-[9px] ml-auto font-bold ${e.status === 'blocked' ? 'text-red-400' : 'text-emerald-400'}`}>
-                    {e.status === 'blocked' ? 'BLOCKED' : 'OK'}
+                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                    log.status === 'blocked' || log.status === 'pending_approval' ? 'bg-red-400' :
+                    log.status === 'success' ? 'bg-emerald-400' : 'bg-amber-400'
+                  }`} />
+                  <span className="text-xs text-slate-600 w-16 flex-shrink-0 truncate">
+                    {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                  </span>
+                  <span className="text-xs font-medium text-slate-300 w-14 flex-shrink-0 truncate capitalize">{log.agent}</span>
+                  <span className="font-mono text-[10px] text-indigo-300 flex-shrink-0 truncate max-w-[80px]">{log.action}</span>
+                  <span className={`text-[9px] ml-auto font-bold flex-shrink-0 ${
+                    log.status === 'blocked' ? 'text-red-400' :
+                    log.status === 'pending_approval' ? 'text-amber-400' : 'text-emerald-400'
+                  }`}>
+                    {log.status === 'blocked' ? 'BLOCKED' :
+                     log.status === 'pending_approval' ? 'PENDING' : 'OK'}
                   </span>
                 </motion.div>
-              ))}
+              )) : (
+                // Fallback demo feed
+                [
+                  { time: '--:--', agent: 'armoriq', action: 'system:init', status: 'success' },
+                  { time: '--:--', agent: 'planner', action: 'capture_plan', status: 'success' },
+                  { time: '--:--', agent: 'research', action: 'web:search', status: 'success' },
+                ].map((e, i) => (
+                  <motion.div key={i} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.07 }}
+                    className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-white/[0.03] transition">
+                    <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-emerald-400" />
+                    <span className="text-xs text-slate-600 w-16 flex-shrink-0">{e.time}</span>
+                    <span className="text-xs font-medium text-slate-300 w-14 flex-shrink-0">{e.agent}</span>
+                    <span className="font-mono text-[10px] text-indigo-300 flex-shrink-0 truncate max-w-[80px]">{e.action}</span>
+                    <span className="text-[9px] ml-auto font-bold text-emerald-400">OK</span>
+                  </motion.div>
+                ))
+              )}
             </div>
 
             {/* Quick links */}

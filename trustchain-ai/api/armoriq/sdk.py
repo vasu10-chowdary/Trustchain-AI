@@ -40,10 +40,10 @@ AGENT_SCOPES = {
 }
 
 BLOCKED_SCOPE_ACTIONS = {
-    "research": ["db:delete", "db:write", "file:delete", "admin:*"],
-    "analysis": ["db:delete", "db:write", "file:delete", "admin:*", "web:search"],
-    "report": ["db:delete", "db:write", "file:delete", "admin:*", "web:search", "data:analyze"],
-    "planner": ["db:delete", "db:write", "file:delete", "admin:*"],
+    "research": ["db:delete", "db:write", "file:delete", "admin:*", "network:*"],
+    "analysis": ["db:delete", "db:write", "file:delete", "admin:*", "web:search", "network:*"],
+    "report": ["db:delete", "db:write", "file:delete", "admin:*", "web:search", "data:analyze", "network:*"],
+    "planner": ["db:delete", "db:write", "file:delete", "admin:*", "network:*"],
 }
 
 

@@ -32,11 +32,11 @@ export default function LandingPage() {
             <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/dashboard" className="hidden sm:block text-sm text-slate-400 hover:text-white transition-colors">
+            <Link href="/signin" className="hidden sm:block text-sm text-slate-400 hover:text-white transition-colors">
               Sign In
             </Link>
-            <Link href="/dashboard" className="btn-primary text-sm">
-              Launch Platform →
+            <Link href="/signup" className="btn-primary text-sm">
+              Get Started →
             </Link>
           </div>
         </div>

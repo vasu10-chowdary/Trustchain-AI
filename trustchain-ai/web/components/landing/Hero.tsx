@@ -1,6 +1,24 @@
 'use client';
 import Link from 'next/link';
 import { Shield, Zap, Lock, ArrowRight, Play, CheckCircle2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+
+function useAnimatedCounter(target: number | string, duration = 1200) {
+  const isNum = typeof target === 'number';
+  const [val, setVal] = useState(isNum ? 0 : target);
+  useEffect(() => {
+    if (!isNum) return;
+    const start = Date.now();
+    const tick = () => {
+      const elapsed = Date.now() - start;
+      const progress = Math.min(elapsed / duration, 1);
+      setVal(Math.floor(progress * (target as number)));
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [target, duration, isNum]);
+  return val;
+}
 
 const AGENT_NODES = [
   { id: 'user', label: 'User', icon: '👤', x: 230, y: 50, color: '#3b82f6' },
@@ -32,6 +50,16 @@ const PARTICLES = Array.from({ length: 20 }, (_, i) => ({
   animationDuration: ((i * 5) % 4) + 2 + 's',
   animationDelay: (i % 3) + 's',
 }));
+
+function HeroStat({ v, suffix, label }: { v: number | string; suffix: string; label: string }) {
+  const count = useAnimatedCounter(v);
+  return (
+    <div className="text-center">
+      <div className="font-grotesk font-bold text-2xl grad-text">{count}{suffix}</div>
+      <div className="text-xs text-slate-500 mt-0.5">{label}</div>
+    </div>
+  );
+}
 
 export default function Hero() {
   return (
@@ -80,26 +108,23 @@ export default function Hero() {
 
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-            <Link href="/dashboard" className="btn-primary text-base px-8 py-3.5 justify-center neon-glow">
-              Launch Platform <ArrowRight className="w-4 h-4" />
+            <Link href="/signup" className="btn-primary text-base px-8 py-3.5 justify-center neon-glow">
+              Get Started Free <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="/dashboard" className="btn-secondary text-base px-8 py-3.5 justify-center">
-              <Play className="w-4 h-4 text-indigo-400" /> Live Demo
+            <Link href="/signin" className="btn-secondary text-base px-8 py-3.5 justify-center">
+              <Play className="w-4 h-4 text-indigo-400" /> Sign In
             </Link>
           </div>
 
           {/* Stats */}
           <div className="mt-14 flex gap-8 justify-center lg:justify-start">
             {[
-              { v: '100%', l: 'Audit Coverage' },
-              { v: '0ms', l: 'Auth Overhead' },
-              { v: 'JWT', l: 'Signed Tokens' },
-              { v: 'SOC 2', l: 'Ready' },
+              { v: 100, suffix: '%', l: 'Audit Coverage' },
+              { v: 0, suffix: 'ms', l: 'Auth Overhead' },
+              { v: 'JWT', suffix: '', l: 'Signed Tokens' },
+              { v: 'SOC 2', suffix: '', l: 'Ready' },
             ].map(s => (
-              <div key={s.v} className="text-center">
-                <div className="font-grotesk font-bold text-2xl grad-text">{s.v}</div>
-                <div className="text-xs text-slate-500 mt-0.5">{s.l}</div>
-              </div>
+              <HeroStat key={s.l} v={s.v} suffix={s.suffix} label={s.l} />
             ))}
           </div>
         </div>

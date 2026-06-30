@@ -57,6 +57,7 @@ export interface Job {
   total_actions: number;
   blocked_actions: number;
   pending_approvals: number;
+  delegations?: Record<string, Record<string, unknown>>;
 }
 
 export interface AuditLog {
